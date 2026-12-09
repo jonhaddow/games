@@ -42,6 +42,15 @@ test('scores need a name, and sane values', async ({ request }) => {
 	expect((await request.get('/api/scores/crops')).status()).toBe(404);
 });
 
+test('opening a game records a play', async ({ page, request }) => {
+	const posted = page.waitForResponse(
+		(r) => r.url().endsWith('/api/plays/crops') && r.request().method() === 'POST'
+	);
+	await open(page, '/crops');
+	expect((await posted).status()).toBe(204);
+	expect((await request.post('/api/plays/not-a-game')).status()).toBe(404);
+});
+
 test('claim an existing player on another device', async ({ page }) => {
 	await open(page, '/profile?back=/boards/stack');
 	await page.getByRole('button', { name: 'That’s me: Kim' }).click();

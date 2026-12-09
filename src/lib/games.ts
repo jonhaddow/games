@@ -177,6 +177,10 @@ export const BOARDS = GAMES.flatMap((game) => game.boards.map((board) => ({ ...b
 
 export const boardByKey = (key: string) => BOARDS.find((b) => b.key === key);
 
+export const gameByKey = (key: string) => GAMES.find((g) => g.key === key);
+
+export const gameByPath = (path: string) => GAMES.find((g) => g.path === path);
+
 /** Profile colours: bold, and each readable with black text on it. */
 export const COLOURS = [
 	'#ff5a5f',
