@@ -42,7 +42,7 @@
 
 	type Anim =
 		| { kind: 'exit'; start: number; duration: number; dist: number }
-		| { kind: 'bonk'; start: number; duration: number; dist: number; hitCell: Cell };
+		| { kind: 'bonk'; start: number; duration: number; dist: number };
 
 	let phase = $state<'menu' | 'playing' | 'cleared' | 'tangled'>('menu');
 	let cleared = $state(0);
@@ -117,38 +117,35 @@
 		const entries = Object.entries(anims);
 		if (entries.length === 0) return;
 
-		const nextOffsets: Record<number, number> = { ...offsets };
-
 		for (const [key, anim] of entries) {
 			const id = Number(key);
 			const t = Math.min(1, (now - anim.start) / anim.duration);
 			if (anim.kind === 'exit') {
 				// Ease-in-quad so the snake accelerates smoothly off the board.
-				nextOffsets[id] = anim.dist * (t * t * 0.75 + t * 0.25);
+				offsets[id] = anim.dist * (t * t * 0.75 + t * 0.25);
 				if (t >= 1) {
 					delete anims[id];
-					delete nextOffsets[id];
+					delete offsets[id];
 					gone.add(id);
 				}
 			} else {
 				// Dart forward to hit (first 35%), then spring back.
 				const p = t < 0.35 ? t / 0.35 : 1 - (t - 0.35) / 0.65;
 				const eased = Math.sin((p * Math.PI) / 2);
-				nextOffsets[id] = anim.dist * eased;
+				offsets[id] = anim.dist * eased;
 				if (t >= 1) {
 					delete anims[id];
-					delete nextOffsets[id];
+					delete offsets[id];
 					dizzy.delete(id);
 				}
 			}
 		}
 
-		offsets = nextOffsets;
 		if (Object.keys(anims).length > 0) rafId = requestAnimationFrame(tick);
 	}
 
 	function tap(snake: Snake) {
-		if (phase !== 'playing' || !puzzle) return;
+		if (phase !== 'playing' || !puzzle || hearts === 0) return;
 		if (freed.has(snake.id) || anims[snake.id]) return;
 
 		const hit = blocker(puzzle, snake.id, freed);
@@ -183,8 +180,7 @@
 			kind: 'bonk',
 			start: performance.now(),
 			duration,
-			dist,
-			hitCell: hit.cell
+			dist
 		};
 		dizzy.add(snake.id);
 		const ringId = ++bonkCounter;
@@ -195,7 +191,7 @@
 		ensureLoop();
 
 		if (hearts === 0) {
-			setTimeout(() => {
+			nextTimer = setTimeout(() => {
 				if (phase === 'playing' && hearts === 0) phase = 'tangled';
 			}, 360);
 		}
@@ -340,7 +336,9 @@
 
 				<!-- Bonk impact ring -->
 				{#if bonkRing}
-					<circle class="bonk" cx={bonkRing.cell.x + 0.5} cy={bonkRing.cell.y + 0.5} r="0.46" />
+					{#key bonkRing.id}
+						<circle class="bonk" cx={bonkRing.cell.x + 0.5} cy={bonkRing.cell.y + 0.5} r="0.46" />
+					{/key}
 				{/if}
 			</svg>
 
