@@ -315,7 +315,7 @@ export function generate(level: number, rand: () => number): Puzzle {
 		par: 2,
 		snakes: [
 			{ id: 0, gold: true, colour: -1, axis: 'h', lane: 2, pos: 0, length: 2, facing: 1 },
-			{ id: 1, colour: 0, axis: 'v', lane: 3, pos: 1, length: 3, facing: -1 }
+			{ id: 1, colour: 0, axis: 'v', lane: 3, pos: 1, length: 2, facing: -1 }
 		]
 	};
 }

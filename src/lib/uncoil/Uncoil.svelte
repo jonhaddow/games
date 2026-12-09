@@ -46,9 +46,7 @@
 	let cleared = $state(0);
 	let level = $state(1);
 	let puzzle = $state<Puzzle | null>(null);
-	let startPuzzle = $state<Puzzle | null>(null);
 	let history = $state<Puzzle[]>([]);
-	let moves = $state(0);
 	let saveFailed = $state(false);
 	let drag = $state<Drag | null>(null);
 	let boardEl = $state<SVGSVGElement | null>(null);
@@ -80,10 +78,7 @@
 		saveFailed = false;
 		drag = null;
 		history = [];
-		moves = 0;
-		const p = levelFor(level);
-		puzzle = p;
-		startPuzzle = p;
+		puzzle = levelFor(level);
 		phase = 'playing';
 	}
 
@@ -98,15 +93,13 @@
 		drag = null;
 		puzzle = history[history.length - 1];
 		history = history.slice(0, -1);
-		moves = Math.max(0, moves - 1);
 	}
 
 	function reset() {
-		if (phase !== 'playing' || !startPuzzle || moves === 0) return;
+		if (phase !== 'playing' || history.length === 0) return;
 		drag = null;
-		puzzle = startPuzzle;
+		puzzle = history[0];
 		history = [];
-		moves = 0;
 	}
 
 	function commitMove(snakeId: number, to: number) {
@@ -120,7 +113,6 @@
 
 		history = [...history, before];
 		puzzle = after;
-		moves += 1;
 		navigator.vibrate?.(8);
 
 		if (isSolved(after)) {
@@ -136,7 +128,7 @@
 	}
 
 	function onPointerDown(e: PointerEvent, snake: Snake) {
-		if (phase !== 'playing' || !puzzle || !boardEl || drag) return;
+		if (phase !== 'playing' || !puzzle || !boardEl || drag || e.button !== 0) return;
 		const { min, max } = bounds(puzzle, snake.id);
 		const rect = boardEl.getBoundingClientRect();
 		const cellPx = rect.width / puzzle.size;
@@ -181,8 +173,7 @@
 	}
 
 	function snakeGeometry(snake: Snake) {
-		const rawPos = drag && drag.id === snake.id ? drag.currentPos : snake.pos;
-		const pos = phase === 'cleared' && snake.gold ? rawPos + 2.6 : rawPos;
+		const pos = drag && drag.id === snake.id ? drag.currentPos : snake.pos;
 		const x1 = snake.axis === 'h' ? pos + 0.5 : snake.lane + 0.5;
 		const y1 = snake.axis === 'h' ? snake.lane + 0.5 : pos + 0.5;
 		const x2 = snake.axis === 'h' ? pos + snake.length - 0.5 : snake.lane + 0.5;
@@ -216,7 +207,7 @@
 		<div class="hud">
 			<span>Level <strong data-testid="level">{level}</strong></span>
 			<span class="moves" data-testid="moves">
-				{moves} <small>/ par {puzzle.par}</small>
+				{history.length} <small>/ par {puzzle.par}</small>
 			</span>
 			<button class="small" onclick={backToMenu}>Menu</button>
 		</div>
@@ -260,9 +251,8 @@
 					{@const dragging = drag?.id === snake.id}
 					<g
 						class="snake"
-						class:gold={snake.gold}
 						class:dragging
-						class:sliding={!dragging}
+						class:escaped={phase === 'cleared' && snake.gold}
 						data-snake={snake.id}
 						data-axis={snake.axis}
 						data-pos={snake.pos}
@@ -276,6 +266,7 @@
 						onpointermove={onPointerMove}
 						onpointerup={onPointerUp}
 						onpointercancel={onPointerUp}
+						onlostpointercapture={onPointerUp}
 						onkeydown={(e) => onKeyDown(e, snake)}
 					>
 						<path class="hit" d={g.d} />
@@ -314,7 +305,7 @@
 
 			{#if phase === 'cleared'}
 				<div class="banner" role="status" aria-label="Level cleared!">
-					{moves <= puzzle.par ? 'Par!' : 'Escaped!'}
+					{history.length <= puzzle.par ? 'Par!' : 'Escaped!'}
 				</div>
 			{/if}
 		</div>
@@ -323,7 +314,7 @@
 			<button class="small" onclick={undo} disabled={history.length === 0 || phase !== 'playing'}>
 				Undo
 			</button>
-			<button class="small" onclick={reset} disabled={moves === 0 || phase !== 'playing'}>
+			<button class="small" onclick={reset} disabled={history.length === 0 || phase !== 'playing'}>
 				Reset
 			</button>
 		</div>
@@ -510,6 +501,10 @@
 	}
 	.snake.dragging {
 		cursor: grabbing;
+	}
+	.snake.escaped {
+		transform: translateX(2.6px);
+		transition: transform 0.55s ease-in;
 	}
 	.snake path {
 		fill: none;
