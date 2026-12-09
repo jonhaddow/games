@@ -14,6 +14,7 @@ The games:
 - **Slide Sort:** one puzzle a day, the same for everyone: slide rows and columns of coloured tiles until each row is one colour, in as few moves as you can.
 - **Robot Path:** plan the robot's moves with arrows, then press Go. It rolls until it bumps into something; collect every gem in as few moves as you can for three stars.
 - **Garden Defence:** tower defence with goofy zombies shuffling down a garden path towards the house. Before each wave, spend your coins on plants: pea pods, melons, frost mint, sprinklers and sunflowers beside the path, pumpkin walls and mud on it. Upgrade or sell them between waves, and see off as many waves as you can.
+- **Uncoil:** a grid packed with coiled snakes. Tap a snake to slither it straight ahead off the board—without bonking into another snake in its way. Clear the whole grid to move on; the board counts levels done.
 
 ## Tech stack
 
