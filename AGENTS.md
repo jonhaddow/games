@@ -14,6 +14,7 @@ The family games app at https://games.app.haddow.me: a home screen of games, one
 - No secrets, no Tailwind.
 - Squid and Crops install as their own home-screen apps: their manifests and icons are in `static/<game>/`, their head tags in `+layout.svelte` (`APPS`). Each registers the one service worker (`src/service-worker/`) with its own scope via `keepOffline` (`src/lib/offline.ts`): the page sends it the files it loaded to keep, and the page itself is network first.
 - The viewport, manifest and home-screen tags are in `+layout.svelte`, not `app.html`.
+- Play counts (not shown in the UI): `+layout.svelte` posts to `/api/plays/<game>` on `afterNavigate`, incrementing `(game, day)` in the `play` table (London date). Query production stats with `wrangler d1 execute games --remote --command "SELECT game, SUM(count) AS plays, MAX(day) AS last_day FROM play GROUP BY game ORDER BY plays DESC"` (or filter by `day >= date('now', '-30 days')`).
 - Planned features: `docs/roadmap.md`.
 
 ## Stack (`/stack`)

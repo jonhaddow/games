@@ -1,10 +1,18 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { gameByPath } from '#lib/games.ts';
 	import '@fontsource/bungee';
 	import './app.css';
 
 	let { children }: { children: Snippet } = $props();
+
+	afterNavigate(({ to }) => {
+		const game = to?.route.id ? gameByPath(to.route.id) : undefined;
+		if (game)
+			void fetch(`/api/plays/${game.key}`, { method: 'POST', keepalive: true }).catch(() => {});
+	});
 
 	/**
 	 * Games that go on the home screen as their own app (static/<game>/): full

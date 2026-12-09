@@ -31,3 +31,14 @@ export const best = sqliteTable(
 		index('best_game_idx').on(t.game, t.value)
 	]
 );
+
+/** Daily open counts per game (day is YYYY-MM-DD in Europe/London). */
+export const play = sqliteTable(
+	'play',
+	{
+		game: text('game').notNull(),
+		day: text('day').notNull(),
+		count: integer('count').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.game, t.day] })]
+);
