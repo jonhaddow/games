@@ -159,7 +159,7 @@ export const GAMES: Game[] = [
 		key: 'uncoil',
 		name: 'Uncoil',
 		path: '/uncoil',
-		blurb: 'Tap the snakes to untangle the grid',
+		blurb: 'Slide the snakes to free the golden one',
 		boards: [
 			{
 				key: 'uncoil',

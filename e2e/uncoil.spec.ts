@@ -1,36 +1,65 @@
 import { expect, test, type Page } from '@playwright/test';
+import { levelFor, slide, solve } from '../src/lib/uncoil/uncoil.ts';
 import { open } from './helpers.ts';
 
-/** Taps free snakes one by one until the level is cleared. */
-async function solve(page: Page) {
-	for (let step = 0; step < 30; step++) {
-		if ((await page.locator('[data-phase=cleared]').count()) > 0) return;
-		const free = page.locator('.snake[data-free=true]').first();
-		await free.click({ force: true });
-	}
+/** Drags a snake along its axis by `deltaCells` grid squares. */
+async function dragSnake(
+	page: Page,
+	snakeId: number,
+	axis: 'h' | 'v',
+	deltaCells: number,
+	size: number
+) {
+	const board = page.locator('svg.board');
+	const box = await board.boundingBox();
+	expect(box).not.toBeNull();
+	const cellPx = box!.width / size;
+
+	const snake = page.locator(`.snake[data-snake="${snakeId}"]`);
+	const sbox = await snake.boundingBox();
+	expect(sbox).not.toBeNull();
+
+	const startX = sbox!.x + sbox!.width / 2;
+	const startY = sbox!.y + sbox!.height / 2;
+	const endX = axis === 'h' ? startX + deltaCells * cellPx : startX;
+	const endY = axis === 'v' ? startY + deltaCells * cellPx : startY;
+
+	await page.mouse.move(startX, startY);
+	await page.mouse.down();
+	await page.mouse.move(endX, endY, { steps: 6 });
+	await page.mouse.up();
 }
 
-test('uncoil snakes level by level, bonk costs a heart, and scores carry on', async ({ page }) => {
+test('slide snakes to free the golden snake, undo, and carry levels on', async ({ page }) => {
 	await page.clock.install();
 	await open(page, '/profile?back=/uncoil');
 	await page.getByRole('button', { name: 'That’s me: Kim' }).click();
 	await expect(page).toHaveURL('/uncoil');
 	await page.getByRole('button', { name: 'Play level 1' }).click();
 	await expect(page.getByTestId('level')).toHaveText('1');
-	await expect(page.getByTestId('hearts')).toHaveAttribute('aria-label', '3 of 3 hearts left');
 
-	// Tapping a blocked snake costs a heart (if level 1 has one).
-	const blocked = page.locator('.snake[data-free=false]').first();
-	if ((await blocked.count()) > 0) {
-		await blocked.click({ force: true });
-		await expect(page.getByTestId('hearts')).toHaveAttribute('aria-label', '2 of 3 hearts left');
+	let state = levelFor(1);
+	const moves = solve(state);
+	expect(moves).not.toBeNull();
+
+	// Make the first move, then undo it to verify Undo works.
+	const first = moves![0];
+	const firstSnake = state.snakes.find((s) => s.id === first.snakeId)!;
+	await dragSnake(page, first.snakeId, firstSnake.axis, first.to - firstSnake.pos, state.size);
+	await expect(page.getByTestId('moves')).toContainText('1');
+	await page.getByRole('button', { name: 'Undo' }).click();
+	await expect(page.getByTestId('moves')).toContainText('0');
+
+	// Now play the full optimal solution.
+	for (const m of moves!) {
+		const s = state.snakes.find((sn) => sn.id === m.snakeId)!;
+		await dragSnake(page, m.snakeId, s.axis, m.to - s.pos, state.size);
+		state = slide(state, m.snakeId, m.to);
 	}
 
-	await solve(page);
 	await expect(page.getByLabel('Level cleared!')).toBeVisible();
 	await page.clock.runFor(1500);
 	await expect(page.getByTestId('level')).toHaveText('2');
-	await expect(page.getByTestId('hearts')).toHaveAttribute('aria-label', '3 of 3 hearts left');
 
 	await page.getByRole('button', { name: 'Menu' }).click();
 	await expect(page.getByTestId('cleared')).toHaveText('1 level done');

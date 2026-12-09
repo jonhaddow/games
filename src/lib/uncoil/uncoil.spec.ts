@@ -1,193 +1,89 @@
 import { describe, expect, it } from 'vitest';
 import {
-	DIRS,
-	blocker,
+	bounds,
 	generate,
-	initiallyBlocked,
+	isSolved,
 	levelFor,
-	levelSize,
-	ray,
-	sampleSpine,
+	levelShape,
+	slide,
 	solve,
 	type Puzzle
 } from './uncoil.ts';
 import { seeded } from '../random.ts';
 
-describe('ray & blocker', () => {
+describe('bounds, slide & solve', () => {
 	const puzzle: Puzzle = {
-		cols: 4,
-		rows: 4,
+		size: 5,
+		exitRow: 2,
+		par: 2,
 		snakes: [
-			{
-				id: 0,
-				colour: 0,
-				dir: 'E',
-				cells: [
-					{ x: 1, y: 1 },
-					{ x: 0, y: 1 }
-				]
-			},
-			{
-				id: 1,
-				colour: 1,
-				dir: 'N',
-				cells: [
-					{ x: 3, y: 0 },
-					{ x: 3, y: 1 },
-					{ x: 3, y: 2 }
-				]
-			}
+			{ id: 0, gold: true, colour: -1, axis: 'h', lane: 2, pos: 0, length: 2, facing: 1 },
+			{ id: 1, colour: 0, axis: 'v', lane: 2, pos: 1, length: 2, facing: -1 }
 		]
 	};
 
-	it('lists cells strictly ahead of the head', () => {
-		expect(ray(puzzle, { x: 1, y: 1 }, 'E')).toEqual([
-			{ x: 2, y: 1 },
-			{ x: 3, y: 1 }
-		]);
-		expect(ray(puzzle, { x: 3, y: 0 }, 'N')).toEqual([]);
+	it('computes slide limits blocked by walls and other snakes', () => {
+		expect(bounds(puzzle, 0)).toEqual({ min: 0, max: 0 });
+		expect(bounds(puzzle, 1)).toEqual({ min: 0, max: 3 });
 	});
 
-	it('finds the first snake blocking an escape ray, and clears once removed', () => {
-		expect(blocker(puzzle, 0)).toEqual({ snakeId: 1, cell: { x: 3, y: 1 }, distance: 2 });
-		expect(blocker(puzzle, 1)).toBeNull();
-		expect(blocker(puzzle, 0, new Set([1]))).toBeNull();
+	it('slides snakes within bounds and detects when the golden snake reaches the burrow', () => {
+		expect(isSolved(puzzle)).toBe(false);
+		const cleared = slide(puzzle, 1, 0);
+		expect(bounds(cleared, 0)).toEqual({ min: 0, max: 3 });
+		const won = slide(cleared, 0, 10);
+		expect(won.snakes[0].pos).toBe(3);
+		expect(isSolved(won)).toBe(true);
 	});
 
-	it('solves by peeling free snakes', () => {
-		expect(solve(puzzle)).toEqual([1, 0]);
-	});
-
-	it('returns null when snakes deadlock each other', () => {
-		const deadlocked: Puzzle = {
-			cols: 3,
-			rows: 3,
-			snakes: [
-				{
-					id: 0,
-					colour: 0,
-					dir: 'E',
-					cells: [
-						{ x: 1, y: 0 },
-						{ x: 0, y: 0 }
-					]
-				},
-				{
-					id: 1,
-					colour: 1,
-					dir: 'S',
-					cells: [
-						{ x: 2, y: 1 },
-						{ x: 2, y: 0 }
-					]
-				},
-				{
-					id: 2,
-					colour: 2,
-					dir: 'W',
-					cells: [
-						{ x: 1, y: 2 },
-						{ x: 2, y: 2 }
-					]
-				},
-				{
-					id: 3,
-					colour: 3,
-					dir: 'N',
-					cells: [
-						{ x: 0, y: 1 },
-						{ x: 0, y: 2 }
-					]
-				}
-			]
-		};
-		expect(solve(deadlocked)).toBeNull();
+	it('finds the exact shortest solution', () => {
+		const moves = solve(puzzle);
+		expect(moves).toHaveLength(2);
+		let state = puzzle;
+		for (const m of moves!) state = slide(state, m.snakeId, m.to);
+		expect(isSolved(state)).toBe(true);
 	});
 });
 
 describe('generate', () => {
-	it('grows with the level up to a phone-friendly grid', () => {
-		expect(levelSize(1)).toEqual({ cols: 4, rows: 5 });
-		expect(levelSize(100)).toEqual({ cols: 7, rows: 8 });
+	it('ramps up size and par with level', () => {
+		expect(levelShape(1).size).toBe(5);
+		expect(levelShape(3).size).toBe(6);
+		expect(levelShape(10).minPar).toBeGreaterThan(levelShape(3).minPar);
 	});
 
-	it('always makes valid, non-overlapping, solvable puzzles', () => {
-		for (let level = 1; level <= 60; level++) {
+	it('makes valid, non-overlapping, solvable puzzles with exact par across levels 1..15', () => {
+		for (let level = 1; level <= 15; level++) {
 			const p = levelFor(level);
-			expect(p.snakes.length).toBeGreaterThanOrEqual(3);
+			expect(isSolved(p)).toBe(false);
+			expect(p.snakes[0].gold).toBe(true);
+			expect(p.snakes[0].axis).toBe('h');
+			expect(p.snakes[0].lane).toBe(p.exitRow);
 
+			// Check no overlaps and all in bounds.
 			const seen = new Set<string>();
 			for (const s of p.snakes) {
-				expect(s.cells.length).toBeGreaterThanOrEqual(2);
-				// Head faces away from neck.
-				const { dx, dy } = DIRS[s.dir];
-				expect(s.cells[0].x - s.cells[1].x).toBe(dx);
-				expect(s.cells[0].y - s.cells[1].y).toBe(dy);
-
-				for (let i = 0; i < s.cells.length; i++) {
-					const c = s.cells[i];
-					expect(c.x).toBeGreaterThanOrEqual(0);
-					expect(c.x).toBeLessThan(p.cols);
-					expect(c.y).toBeGreaterThanOrEqual(0);
-					expect(c.y).toBeLessThan(p.rows);
-					const key = `${c.x},${c.y}`;
+				expect(s.pos).toBeGreaterThanOrEqual(0);
+				expect(s.pos + s.length).toBeLessThanOrEqual(p.size);
+				for (let k = 0; k < s.length; k++) {
+					const x = s.axis === 'h' ? s.pos + k : s.lane;
+					const y = s.axis === 'h' ? s.lane : s.pos + k;
+					const key = `${x},${y}`;
 					expect(seen.has(key)).toBe(false);
 					seen.add(key);
-					if (i > 0) {
-						const prev = s.cells[i - 1];
-						expect(Math.abs(c.x - prev.x) + Math.abs(c.y - prev.y)).toBe(1);
-					}
 				}
 			}
 
 			const solution = solve(p);
 			expect(solution).not.toBeNull();
-			expect(solution?.length).toBe(p.snakes.length);
-			if (level >= 2) {
-				expect(initiallyBlocked(p)).toBeGreaterThanOrEqual(1);
-			}
+			expect(solution!.length).toBe(p.par);
+			expect(p.par).toBeGreaterThanOrEqual(3);
 		}
 	});
 
-	it('is fast even on the biggest grids', () => {
-		const t = performance.now();
-		for (let seed = 1; seed <= 100; seed++) generate(20, seeded(seed));
-		expect(performance.now() - t).toBeLessThan(2000);
-	});
-
-	it('gives everyone the same level n', () => {
+	it('repeats with the same seed and level', () => {
+		expect(generate(4, seeded(12))).toEqual(generate(4, seeded(12)));
 		expect(levelFor(5)).toEqual(levelFor(5));
 		expect(levelFor(5)).not.toEqual(levelFor(6));
-	});
-});
-
-describe('sampleSpine', () => {
-	it('slides a bent snake smoothly along its own bends', () => {
-		const snake = {
-			id: 0,
-			colour: 0,
-			dir: 'E' as const,
-			cells: [
-				{ x: 1, y: 0 },
-				{ x: 0, y: 0 },
-				{ x: 0, y: 1 }
-			]
-		};
-		expect(sampleSpine(snake, 0)).toEqual([
-			{ x: 0.5, y: 1.5 },
-			{ x: 0.5, y: 0.5 },
-			{ x: 1.5, y: 0.5 }
-		]);
-		expect(sampleSpine(snake, 1)).toEqual([
-			{ x: 0.5, y: 0.5 },
-			{ x: 1.5, y: 0.5 },
-			{ x: 2.5, y: 0.5 }
-		]);
-		expect(sampleSpine(snake, 0.5)).toEqual([
-			{ x: 0.5, y: 1.0 },
-			{ x: 0.5, y: 0.5 },
-			{ x: 1.5, y: 0.5 },
-			{ x: 2.0, y: 0.5 }
-		]);
 	});
 });

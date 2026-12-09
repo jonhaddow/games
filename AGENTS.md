@@ -92,6 +92,6 @@ A top-down pixel-art farming game for younger kids on a tablet (touch, landscape
 
 ## Uncoil (`/uncoil`)
 
-- `src/lib/uncoil/uncoil.ts` is the rules (grid packing in reverse escape order, ray blocking, greedy exact `solve`, `sampleSpine` for smooth uncoiling): pure and unit tested. `Uncoil.svelte` draws it in one SVG, no canvas.
-- Level n is seeded from n (`levelFor`), so it's the same for everyone. No clock: 3 hearts per level (bonking a blocked snake costs one; running out retries the same level), and the board is levels done (`localStorage` `uncoil-best`).
-- Each snake `<g>` carries `data-free="true"|"false"` (whether its ray is clear), which `e2e/uncoil.spec.ts` uses to clear levels.
+- `src/lib/uncoil/uncoil.ts` is the rules (Rush Hour sliding snakes on a 5×5 or 6×6 grid, `bounds`, `slide`, exact BFS `solve` for par, seeded `levelFor`): pure and unit tested. `Uncoil.svelte` draws it in one SVG with direct pointer-drag sliding, Undo and Reset.
+- Level n is seeded from n (`levelFor`), so it's the same for everyone. No clock: levels carry on where you left off (`localStorage` `uncoil-v2-best`), and the board is levels done.
+- `e2e/uncoil.spec.ts` imports `levelFor` and `solve` to drag each snake to its solved position.
