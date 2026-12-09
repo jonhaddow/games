@@ -154,6 +154,21 @@ export const GAMES: Game[] = [
 				format: (n) => `${n} ${n === 1 ? 'wave' : 'waves'}`
 			}
 		]
+	},
+	{
+		key: 'uncoil',
+		name: 'Uncoil',
+		path: '/uncoil',
+		blurb: 'Tap the snakes to untangle the grid',
+		boards: [
+			{
+				key: 'uncoil',
+				title: 'Most levels',
+				order: 'high',
+				max: 10_000,
+				format: (n) => `${n} ${n === 1 ? 'level' : 'levels'}`
+			}
+		]
 	}
 ];
 

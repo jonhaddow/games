@@ -1,6 +1,6 @@
 # Games
 
-The family games app at https://games.app.haddow.me: a home screen of games, one profile (name and colour, no sign-in) and leaderboards. Each game is a page here (`/stack`, `/race`, `/squid`, `/crops`, `/pipes`, `/slide`, `/robot`, `/garden`). The old apps' subdomains and repos (`~/code/stack`, `~/code/race`, `~/code/squid`, `~/code/crops`) are left as they were, to be closed or redirected.
+The family games app at https://games.app.haddow.me: a home screen of games, one profile (name and colour, no sign-in) and leaderboards. Each game is a page here (`/stack`, `/race`, `/squid`, `/crops`, `/pipes`, `/slide`, `/robot`, `/garden`, `/uncoil`). The old apps' subdomains and repos (`~/code/stack`, `~/code/race`, `~/code/squid`, `~/code/crops`) are left as they were, to be closed or redirected.
 
 ## Worth knowing
 
@@ -89,3 +89,9 @@ A top-down pixel-art farming game for younger kids on a tablet (touch, landscape
 - Tuning: `PLANTS`, `ZOMBIES`, `waveShape`, `waveSpawns`, `toughness`, `START_COINS` and `waveReward`. Simulated, no plants loses wave 1, pea pods alone reach about wave 8, a mixed, upgraded garden about 15.
 - The best is in `localStorage` (`garden-best`); the board is most waves survived.
 - In dev, `window.__garden` has the garden, `run(seconds)` to fast-forward and `screenOf(col, row)` for taps (`e2e/garden.spec.ts`).
+
+## Uncoil (`/uncoil`)
+
+- `src/lib/uncoil/uncoil.ts` is the rules (grid packing in reverse escape order, ray blocking, greedy exact `solve`, `sampleSpine` for smooth uncoiling): pure and unit tested. `Uncoil.svelte` draws it in one SVG, no canvas.
+- Level n is seeded from n (`levelFor`), so it's the same for everyone. No clock: 3 hearts per level (bonking a blocked snake costs one; running out retries the same level), and the board is levels done (`localStorage` `uncoil-best`).
+- Each snake `<g>` carries `data-free="true"|"false"` (whether its ray is clear), which `e2e/uncoil.spec.ts` uses to clear levels.
