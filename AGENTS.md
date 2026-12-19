@@ -35,16 +35,16 @@ The family games app at https://games.app.haddow.me: a home screen of games, one
 
 ## Squid Spells (`/squid`)
 
-A drawing game for younger kids, moved in from `~/code/squid` (squid.app.haddow.me). `src/lib/squid/`: `gestures.ts` (shape recognition) and `progress.ts` (saves, levels, waves) are pure and unit tested; `game.ts` is the loop, `sprites.ts` draws everything, `audio.ts` synthesises the sounds. `Squid.svelte` is the page.
+A drawing game for younger kids. `src/lib/squid/`: `gestures.ts` (shape recognition) and `progress.ts` (saves, levels, waves) are pure and unit tested; `game.ts` is the loop, `sprites.ts` draws everything, `audio.ts` synthesises the sounds. `Squid.svelte` is the page.
 
 - Keep it for small kids: no reading needed, nothing scary, no losing in Chill. Watch frame rate on old tablets (no allocations in hot loops) and touch on iOS Safari.
-- The save is in `localStorage` (`squid-spells-v1`). One board, `squid`: most friends in one Challenge game. Rows show as squids in the profile colour. Saves on old devices stayed in the old app (iOS keeps each home-screen app's storage apart); its board's rows were copied in as profiles `squid:<device>`, which a player can claim on the profile page.
+- The save is in `localStorage` (`squid-spells-v1`). One board, `squid`: most friends in one Challenge game. Rows show as squids in the profile colour. Legacy board rows from the old standalone app were copied in as profiles `squid:<device>`, which a player can claim on the profile page.
 - Its styles are scoped to the page (`:has(.squid)`). Its own manifest (`static/squid/`) makes it a separate home-screen app, landscape and full screen.
 - E2E: `e2e/squid.spec.ts` reads `window.__squid.state`, and runs without race's software WebGL, which makes its fast-forwards too slow.
 
 ## Crops (`/crops`)
 
-A top-down pixel-art farming game for younger kids on a tablet (touch, landscape first), moved in from `~/code/crops`. Tap to walk round a village and use things: farm a field (more land to buy), keep chickens, cows and sheep, fish in the pond, help villagers, shop at the market, ride a horse, and buy house upgrades, decorations and a statue from the builder. No board. The old app (crops.app.haddow.me) is left running as it was: its farms stay in its own storage (iOS keeps each home-screen app's apart), so nothing moves across.
+A top-down pixel-art farming game for younger kids on a tablet (touch, landscape first). Tap to walk round a village and use things: farm a field (more land to buy), keep chickens, cows and sheep, fish in the pond, help villagers, shop at the market, ride a horse, and buy house upgrades, decorations and a statue from the builder. No board.
 
 - The farm saves to localStorage (`crops-farm`), so `Crops.svelte` only renders in the browser; the page is still server-rendered, so it opens offline.
 - `src/lib/crops/game.ts` holds all the rules: pure functions on a plain JSON `Farm`, unit tested. Keep it that way, and keep `parseFarm` accepting old saves: a child's farm must never be wiped by an update.
