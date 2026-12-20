@@ -3,6 +3,7 @@
 	import '@fontsource/luckiest-guy';
 	import { onMount, untrack } from 'svelte';
 	import { keepOffline } from '#lib/offline.ts';
+	import { dev } from '$app/env';
 	import { updated } from '$app/state';
 	import SquidPreview from './SquidPreview.svelte';
 	import InstallHint from './InstallHint.svelte';
@@ -163,7 +164,7 @@
 						gameOver: () => (ended = true)
 					})
 			);
-			window.__squid = game;
+			if (dev) window.__squid = game;
 			game.start();
 			const resize = () => game.resize();
 			window.addEventListener('resize', resize);
@@ -187,7 +188,7 @@
 			return () => {
 				game.stop();
 				window.removeEventListener('resize', resize);
-				delete window.__squid;
+				if (dev) delete window.__squid;
 			};
 		};
 	}

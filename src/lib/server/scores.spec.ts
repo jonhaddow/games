@@ -15,8 +15,8 @@ let sam: string;
 
 beforeEach(async () => {
 	db = await testDb();
-	alex = await saveProfile(db, null, 'Alex', '#3a86ff');
-	sam = await saveProfile(db, null, 'Sam', '#ff5a5f');
+	alex = (await saveProfile(db, null, 'Alex', '#3a86ff'))!;
+	sam = (await saveProfile(db, null, 'Sam', '#ff5a5f'))!;
 });
 
 describe('submit', () => {
