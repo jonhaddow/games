@@ -29,6 +29,7 @@ export const actions: Actions = {
 		const colour = String(form.get('colour') ?? COLOURS[0]);
 		if (!name) return fail(400, { error: 'Type a name first.' });
 		const id = await saveProfile(locals.db, cookies.get(PROFILE_COOKIE) ?? null, name, colour);
+		if (!id) return fail(429, { error: 'Too many players already.' });
 		done(cookies, id, form.get('back'));
 	},
 	// "That's me": the same player on another device or app.
