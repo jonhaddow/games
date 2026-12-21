@@ -53,8 +53,6 @@
 		dest: 'basket' | 'tray';
 	} | null>(null);
 	let panEl = $state<HTMLDivElement | null>(null);
-	let canPanLeft = $state(false);
-	let canPanRight = $state(false);
 
 	// Mouse drag-to-pan state (touch uses native horizontal scroll).
 	let dragActive = false;
@@ -112,16 +110,9 @@
 	const prog = $derived(game ? progress(game) : { cleared: 0, total: 0 });
 	const activeCats = $derived(game ? new Set(game.baskets.map((b) => b.category)) : new Set());
 
-	function updatePanHints() {
-		if (!panEl) return;
-		canPanLeft = panEl.scrollLeft > 8;
-		canPanRight = panEl.scrollLeft + panEl.clientWidth < panEl.scrollWidth - 8;
-	}
-
 	function centerPan() {
 		if (!panEl) return;
 		panEl.scrollLeft = Math.max(0, (panEl.scrollWidth - panEl.clientWidth) / 2);
-		updatePanHints();
 	}
 
 	function play(targetLevel = cleared + 1) {
@@ -137,10 +128,6 @@
 		muted = !isMuted();
 		setMuted(muted);
 		localStorage.setItem(SOUND_SAVE, muted ? 'off' : 'on');
-	}
-
-	function panBy(delta: number) {
-		panEl?.scrollBy({ left: delta, behavior: 'smooth' });
 	}
 
 	function scrollToItem(itemId: number) {
@@ -245,7 +232,6 @@
 		if (Math.abs(dx) > 6) dragMoved = true;
 		if (dragMoved) {
 			panEl.scrollLeft = dragStartScroll - dx;
-			updatePanHints();
 		}
 	}
 
@@ -385,21 +371,9 @@
 
 		<!-- Panoramic pannable room -->
 		<section class="room-shell">
-			{#if canPanLeft}
-				<button class="pan-arrow left" aria-label="Pan left" onclick={() => panBy(-220)}>
-					‹
-				</button>
-			{/if}
-			{#if canPanRight}
-				<button class="pan-arrow right" aria-label="Pan right" onclick={() => panBy(220)}>
-					›
-				</button>
-			{/if}
-
 			<div
 				class="room-pan"
 				bind:this={panEl}
-				onscroll={updatePanHints}
 				onpointerdown={onPanPointerDown}
 				onpointermove={onPanPointerMove}
 				onpointerup={onPanPointerUp}
@@ -819,32 +793,6 @@
 		width: auto;
 		min-width: 100%;
 		display: block;
-	}
-
-	.pan-arrow {
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-		z-index: 4;
-		width: 32px;
-		height: 46px;
-		border: 2px solid #593a24;
-		border-radius: 12px;
-		background: rgba(255, 250, 244, 0.88);
-		color: #4a2e1a;
-		font-size: 26px;
-		line-height: 1;
-		display: grid;
-		place-items: center;
-		cursor: pointer;
-		padding: 0 0 3px;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-	}
-	.pan-arrow.left {
-		left: 8px;
-	}
-	.pan-arrow.right {
-		right: 8px;
 	}
 
 	/* Items */

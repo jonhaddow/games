@@ -113,21 +113,18 @@ export type PickOutcome =
 export type LevelShape = {
 	theme: RoomTheme;
 	categoryCount: number;
-	perCategory: number;
-	extraLarge: number; // how many baskets ask for 4 instead of 3
+	basketsTotal: number;
+	perBasket: number;
 	clusters: number;
 };
 
 export function levelShape(level: number): LevelShape {
 	const lv = Math.max(1, Math.floor(level));
 	const theme = THEMES[(lv - 1) % THEMES.length];
-	if (lv === 1) return { theme, categoryCount: 4, perCategory: 3, extraLarge: 0, clusters: 4 };
-	if (lv === 2) return { theme, categoryCount: 5, perCategory: 3, extraLarge: 0, clusters: 4 };
-	if (lv === 3) return { theme, categoryCount: 6, perCategory: 3, extraLarge: 0, clusters: 5 };
-	if (lv <= 5) return { theme, categoryCount: 6, perCategory: 3, extraLarge: lv - 3, clusters: 5 };
-	if (lv <= 8) return { theme, categoryCount: 7, perCategory: 3, extraLarge: lv - 5, clusters: 6 };
-	const extraLarge = Math.min(8, 2 + Math.floor((lv - 6) / 2));
-	return { theme, categoryCount: 8, perCategory: 3, extraLarge, clusters: 6 };
+	// 10x messier rooms: level 1 starts at 120 items (40 baskets of 3), scaling up gently.
+	const basketsTotal = Math.min(70, 40 + (lv - 1) * 5);
+	const clusters = Math.min(18, 14 + Math.floor((lv - 1) / 2));
+	return { theme, categoryCount: ALL_CATEGORIES.length, basketsTotal, perBasket: 3, clusters };
 }
 
 /** Whether two items overlap enough for the upper one to block the lower one. */
@@ -135,7 +132,7 @@ export function itemsOverlap(a: RoomItem, b: RoomItem): boolean {
 	const dx = a.x - b.x;
 	const dy = a.y - b.y;
 	const dist = Math.hypot(dx, dy);
-	return dist < (a.r + b.r) * 0.62;
+	return dist < (a.r + b.r) * 0.54;
 }
 
 /** IDs of all unpicked items that are currently blocked by a higher unpicked item. */
@@ -179,13 +176,14 @@ export function levelFor(level: number): GameState {
 
 	const chosenCategories = shuffle(ALL_CATEGORIES, rand).slice(0, shape.categoryCount);
 
-	// Build basket specs: every category appears once with 3 (or 4) items needed.
-	const basketSpecs: { category: Category; need: number }[] = chosenCategories.map(
-		(category, i) => ({
-			category,
-			need: i < shape.extraLarge ? 4 : shape.perCategory
-		})
-	);
+	// Build basket specs: multiple baskets of 3 spread evenly across all categories.
+	const basketSpecs: { category: Category; need: number }[] = [];
+	for (let i = 0; i < shape.basketsTotal; i++) {
+		basketSpecs.push({
+			category: chosenCategories[i % chosenCategories.length],
+			need: shape.perBasket
+		});
+	}
 
 	// Build item pool matching the exact basket quotas.
 	const rawItems: { category: Category; variant: 0 | 1 | 2 }[] = [];
@@ -196,30 +194,31 @@ export function levelFor(level: number): GameState {
 	}
 	const shuffledItems = shuffle(rawItems, rand);
 
-	// Spread cluster centres across the wide room so panning reveals cozy piles left-to-right.
-	const marginX = 95;
+	// Spread piles across the whole panoramic room (two staggered rows + jitter) so it feels genuinely messy.
+	const marginX = 68;
 	const usableW = ROOM_W - marginX * 2;
 	const clusterCenters: { x: number; y: number }[] = [];
 	for (let c = 0; c < shape.clusters; c++) {
 		const frac = shape.clusters === 1 ? 0.5 : c / (shape.clusters - 1);
-		const jitterX = (rand() - 0.5) * 44;
-		const baseY = c % 2 === 0 ? 230 : 335;
-		const jitterY = (rand() - 0.5) * 65;
+		const row = c % 3;
+		const baseY = row === 0 ? 185 : row === 1 ? 305 : 410;
+		const jitterX = (rand() - 0.5) * 46;
+		const jitterY = (rand() - 0.5) * 52;
 		clusterCenters.push({
 			x: Math.max(marginX, Math.min(ROOM_W - marginX, marginX + frac * usableW + jitterX)),
-			y: Math.max(150, Math.min(ROOM_H - 85, baseY + jitterY))
+			y: Math.max(120, Math.min(ROOM_H - 58, baseY + jitterY))
 		});
 	}
 
-	// Place items in overlapping piles with gentle depth and slight random tilt.
+	// Place items in dense overlapping piles with varied tilt across the room.
 	const items: RoomItem[] = shuffledItems.map((entry, idx) => {
 		const center = clusterCenters[idx % clusterCenters.length];
 		const angle = rand() * Math.PI * 2;
-		const spread = (idx < shape.clusters ? 18 : 54) * Math.sqrt(rand());
-		const r = 34;
-		const x = Math.round(Math.max(58, Math.min(ROOM_W - 58, center.x + Math.cos(angle) * spread)));
-		const y = Math.round(Math.max(115, Math.min(ROOM_H - 58, center.y + Math.sin(angle) * spread)));
-		const rot = Math.round((rand() - 0.5) * 44);
+		const spread = (idx < shape.clusters ? 20 : 68) * Math.sqrt(rand());
+		const r = 30;
+		const x = Math.round(Math.max(46, Math.min(ROOM_W - 46, center.x + Math.cos(angle) * spread)));
+		const y = Math.round(Math.max(96, Math.min(ROOM_H - 46, center.y + Math.sin(angle) * spread)));
+		const rot = Math.round((rand() - 0.5) * 68);
 		return {
 			id: idx + 1,
 			category: entry.category,
@@ -233,7 +232,8 @@ export function levelFor(level: number): GameState {
 		};
 	});
 
-	// Order baskets so the first active baskets prefer categories with exposed items at start.
+	// Order the first 3 active baskets to be distinct categories with the most exposed items at start,
+	// then shuffle the remaining baskets so the queue stays varied and lively.
 	const blocked = blockedIds(items);
 	const exposedCounts = new Map<Category, number>();
 	for (const item of items) {
@@ -241,12 +241,20 @@ export function levelFor(level: number): GameState {
 			exposedCounts.set(item.category, (exposedCounts.get(item.category) ?? 0) + 1);
 		}
 	}
-	const orderedSpecs = [...basketSpecs].sort((a, b) => {
-		const ea = exposedCounts.get(a.category) ?? 0;
-		const eb = exposedCounts.get(b.category) ?? 0;
-		if (ea !== eb) return eb - ea;
-		return rand() - 0.5;
-	});
+	const sortedCats = [...chosenCategories].sort(
+		(a, b) => (exposedCounts.get(b) ?? 0) - (exposedCounts.get(a) ?? 0)
+	);
+	const openingCats = new Set(sortedCats.slice(0, ACTIVE_BASKETS));
+	const opening: { category: Category; need: number }[] = [];
+	const rest: { category: Category; need: number }[] = [];
+	for (const spec of basketSpecs) {
+		if (openingCats.has(spec.category) && !opening.some((o) => o.category === spec.category)) {
+			opening.push(spec);
+		} else {
+			rest.push(spec);
+		}
+	}
+	const orderedSpecs = [...opening, ...shuffle(rest, rand)];
 
 	const allBaskets: Basket[] = orderedSpecs.map((spec, idx) => ({
 		id: idx + 1,

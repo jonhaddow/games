@@ -19,14 +19,19 @@ describe('levelFor', () => {
 		const a = levelFor(1);
 		const b = levelFor(1);
 		expect(a).toEqual(b);
+		expect(a.items.length).toBe(120);
 		expect(a.baskets.length).toBe(ACTIVE_BASKETS);
 		expect(a.undosLeft).toBe(UNDOS_PER_ROUND);
 		expect(a.hintsLeft).toBe(HINTS_PER_ROUND);
 
 		const allBaskets = [...a.baskets, ...a.queue];
+		const neededByCat = new Map<string, number>();
 		for (const basket of allBaskets) {
-			const matching = a.items.filter((i) => i.category === basket.category);
-			expect(matching.length).toBe(basket.need);
+			neededByCat.set(basket.category, (neededByCat.get(basket.category) ?? 0) + basket.need);
+		}
+		for (const [cat, need] of neededByCat) {
+			const matching = a.items.filter((i) => i.category === cat);
+			expect(matching.length).toBe(need);
 		}
 	});
 
