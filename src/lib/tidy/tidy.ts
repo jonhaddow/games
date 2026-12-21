@@ -182,19 +182,7 @@ export function itemsOverlap(a: RoomItem, b: RoomItem): boolean {
 
 /** IDs of all unpicked items that are currently blocked by a higher unpicked item. */
 export function blockedIds(items: RoomItem[]): Set<number> {
-	const blocked = new Set<number>();
-	const remaining = items.filter((i) => !i.picked);
-	for (let i = 0; i < remaining.length; i++) {
-		const lower = remaining[i];
-		for (let j = 0; j < remaining.length; j++) {
-			const upper = remaining[j];
-			if (upper.z > lower.z && itemsOverlap(lower, upper)) {
-				blocked.add(lower.id);
-				break;
-			}
-		}
-	}
-	return blocked;
+	return new Set(coverDepths(items).keys());
 }
 
 /** How many unpicked items overlap above each item (0 = exposed). */

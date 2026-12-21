@@ -71,11 +71,10 @@ describe('pickItem, baskets, and tray', () => {
 		const s = levelFor(1);
 		const blocked = blockedIds(s.items);
 		const covered = s.items.find((i) => blocked.has(i.id));
-		if (covered) {
-			expect(isExposed(s.items, covered.id)).toBe(false);
-			expect(pickItem(s, covered.id).kind).toBe('blocked');
-			expect(s.moves).toBe(0);
-		}
+		expect(covered).toBeDefined();
+		expect(isExposed(s.items, covered!.id)).toBe(false);
+		expect(pickItem(s, covered!.id).kind).toBe('blocked');
+		expect(s.moves).toBe(0);
 	});
 
 	it('sends matching items directly to active basket and unmatched items to tray', () => {

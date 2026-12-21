@@ -78,6 +78,7 @@
 	let streakPop = $state<{ uid: number; count: number } | null>(null);
 	let wiggleId = $state<number | null>(null);
 	let popBasketSlots = $state<number[]>([]);
+	let basketPopTimers: (ReturnType<typeof setTimeout> | null)[] = [];
 	let trayPopIdx = $state<number | null>(null);
 	let flyers = $state<Flyer[]>([]);
 	let sparks = $state<Spark[]>([]);
@@ -121,6 +122,8 @@
 			if (wiggleTimer) clearTimeout(wiggleTimer);
 			if (streakTimer) clearTimeout(streakTimer);
 			if (trayPopTimer) clearTimeout(trayPopTimer);
+			for (const t of basketPopTimers) if (t) clearTimeout(t);
+			basketPopTimers = [];
 			for (const t of pendingTimers) clearTimeout(t);
 			pendingTimers = [];
 		};
@@ -225,6 +228,18 @@
 		}, 560);
 	}
 
+	function triggerBasketPop(slotIdx: number, ms: number) {
+		const prev = basketPopTimers[slotIdx];
+		if (prev) clearTimeout(prev);
+		if (!popBasketSlots.includes(slotIdx)) {
+			popBasketSlots = [...popBasketSlots, slotIdx];
+		}
+		basketPopTimers[slotIdx] = setTimeout(() => {
+			basketPopTimers[slotIdx] = null;
+			popBasketSlots = popBasketSlots.filter((i) => i !== slotIdx);
+		}, ms);
+	}
+
 	function handleTapItem(itemId: number, e?: Event) {
 		if (dragMoved || !game || phase !== 'playing') return;
 		const item = game.items.find((i) => i.id === itemId);
@@ -267,22 +282,14 @@
 			if (res.completedBaskets.length > 0) {
 				playBasketComplete();
 				if (basketIdxBefore >= 0) {
-					const slotIdx = basketIdxBefore;
 					spawnSpark(targetEl, basketColourBefore);
-					popBasketSlots = [...popBasketSlots, slotIdx];
-					schedule(() => {
-						popBasketSlots = popBasketSlots.filter((i) => i !== slotIdx);
-					}, 460);
+					triggerBasketPop(basketIdxBefore, 460);
 				}
 			} else {
 				const targetBasket = game.baskets.find((b) => b.id === res.basketId);
 				playBasket(targetBasket ? targetBasket.got : 1, streak);
 				if (basketIdxBefore >= 0) {
-					const slotIdx = basketIdxBefore;
-					popBasketSlots = [...popBasketSlots, slotIdx];
-					schedule(() => {
-						popBasketSlots = popBasketSlots.filter((i) => i !== slotIdx);
-					}, 260);
+					triggerBasketPop(basketIdxBefore, 260);
 				}
 			}
 
@@ -559,8 +566,10 @@
 									stroke={CATEGORIES[item.category].colour}
 								/>
 							{/if}
-							<g class="item-art" transform={`scale(${depthScale}) rotate(${item.rot})`}>
-								<ItemArt category={item.category} variant={item.variant} />
+							<g class="item-art">
+								<g transform={`scale(${depthScale}) rotate(${item.rot})`}>
+									<ItemArt category={item.category} variant={item.variant} />
+								</g>
 							</g>
 						</g>
 					{/each}
@@ -650,6 +659,7 @@
 
 		{#if phase === 'won'}
 			<div class="overlay" role="dialog" aria-label="Room tidied">
+				<GamesButton />
 				<div class="confetti" aria-hidden="true">
 					{#each Array.from({ length: 24 }, (_v, i) => i) as i (i)}
 						<span
@@ -674,6 +684,7 @@
 			</div>
 		{:else if phase === 'lost'}
 			<div class="overlay" role="dialog" aria-label="Tray full">
+				<GamesButton />
 				<div class="dialog-card">
 					<div class="dialog-emoji" aria-hidden="true">🧺</div>
 					<h2>Tray full!</h2>
@@ -690,6 +701,7 @@
 						>
 							Try Again
 						</button>
+						<button class="btn-secondary" onclick={() => (phase = 'menu')}> Menu </button>
 					</div>
 				</div>
 			</div>
