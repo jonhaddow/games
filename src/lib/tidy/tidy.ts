@@ -51,6 +51,50 @@ export const THEME_LABELS: Record<RoomTheme, string> = {
 	playroom: 'Playroom'
 };
 
+type Surface = {
+	cx: number;
+	cy: number;
+	rx: number;
+	ry: number;
+	weight: number;
+};
+
+/** Physical surfaces in each room backdrop (860 × 500) where clutter rests. */
+const ROOM_SURFACES: Record<RoomTheme, Surface[]> = {
+	bedroom: [
+		{ cx: 430, cy: 408, rx: 220, ry: 44, weight: 4 }, // oval rug
+		{ cx: 430, cy: 294, rx: 105, ry: 28, weight: 2 }, // bed edge / duvet
+		{ cx: 145, cy: 392, rx: 68, ry: 36, weight: 1.5 }, // left floor
+		{ cx: 740, cy: 396, rx: 64, ry: 34, weight: 1.5 }, // right floor
+		{ cx: 662, cy: 256, rx: 24, ry: 10, weight: 0.6 } // nightstand top
+	],
+	kitchen: [
+		{ cx: 430, cy: 312, rx: 350, ry: 14, weight: 2.5 }, // butcher block counter
+		{ cx: 185, cy: 416, rx: 115, ry: 34, weight: 2 }, // left floor/front
+		{ cx: 430, cy: 420, rx: 120, ry: 34, weight: 2.5 }, // middle floor/front
+		{ cx: 675, cy: 416, rx: 115, ry: 34, weight: 2 }, // right floor/front
+		{ cx: 166, cy: 158, rx: 82, ry: 8, weight: 0.7 } // lower wall shelf
+	],
+	desk: [
+		{ cx: 430, cy: 378, rx: 285, ry: 52, weight: 5 }, // wide oak desk
+		{ cx: 150, cy: 356, rx: 72, ry: 32, weight: 1.5 }, // left desk corner
+		{ cx: 710, cy: 356, rx: 72, ry: 32, weight: 1.5 }, // right desk corner
+		{ cx: 695, cy: 256, rx: 64, ry: 10, weight: 0.8 } // shelf lip
+	],
+	living: [
+		{ cx: 430, cy: 412, rx: 250, ry: 44, weight: 4.5 }, // woven rug
+		{ cx: 430, cy: 274, rx: 155, ry: 26, weight: 2.5 }, // sofa cushions
+		{ cx: 112, cy: 398, rx: 46, ry: 32, weight: 1 }, // left floor
+		{ cx: 750, cy: 398, rx: 46, ry: 32, weight: 1 } // right floor
+	],
+	playroom: [
+		{ cx: 470, cy: 408, rx: 235, ry: 48, weight: 4.5 }, // round play rug
+		{ cx: 155, cy: 396, rx: 74, ry: 34, weight: 2 }, // left floor
+		{ cx: 760, cy: 402, rx: 52, ry: 32, weight: 1.5 }, // right floor
+		{ cx: 195, cy: 170, rx: 82, ry: 10, weight: 0.8 } // toy cubby top
+	]
+};
+
 export type RoomItem = {
 	id: number;
 	category: Category;
@@ -118,13 +162,14 @@ export type LevelShape = {
 	clusters: number;
 };
 
+/** Snappy ramp: Room 1 starts at 24 items (8 baskets) and climbs steadily. */
 export function levelShape(level: number): LevelShape {
 	const lv = Math.max(1, Math.floor(level));
 	const theme = THEMES[(lv - 1) % THEMES.length];
-	// 10x messier rooms: level 1 starts at 120 items (40 baskets of 3), scaling up gently.
-	const basketsTotal = Math.min(70, 40 + (lv - 1) * 5);
-	const clusters = Math.min(18, 14 + Math.floor((lv - 1) / 2));
-	return { theme, categoryCount: ALL_CATEGORIES.length, basketsTotal, perBasket: 3, clusters };
+	const categoryCount = Math.min(ALL_CATEGORIES.length, 4 + (lv - 1));
+	const basketsTotal = Math.min(28, 8 + (lv - 1) * 2);
+	const clusters = Math.min(14, 6 + Math.floor((lv - 1) * 1.2));
+	return { theme, categoryCount, basketsTotal, perBasket: 3, clusters };
 }
 
 /** Whether two items overlap enough for the upper one to block the lower one. */
@@ -132,7 +177,7 @@ export function itemsOverlap(a: RoomItem, b: RoomItem): boolean {
 	const dx = a.x - b.x;
 	const dy = a.y - b.y;
 	const dist = Math.hypot(dx, dy);
-	return dist < (a.r + b.r) * 0.54;
+	return dist < (a.r + b.r) * 0.56;
 }
 
 /** IDs of all unpicked items that are currently blocked by a higher unpicked item. */
@@ -152,6 +197,22 @@ export function blockedIds(items: RoomItem[]): Set<number> {
 	return blocked;
 }
 
+/** How many unpicked items overlap above each item (0 = exposed). */
+export function coverDepths(items: RoomItem[]): Map<number, number> {
+	const depths = new Map<number, number>();
+	const remaining = items.filter((i) => !i.picked);
+	for (let i = 0; i < remaining.length; i++) {
+		const lower = remaining[i];
+		let count = 0;
+		for (let j = 0; j < remaining.length; j++) {
+			const upper = remaining[j];
+			if (upper.z > lower.z && itemsOverlap(lower, upper)) count += 1;
+		}
+		if (count > 0) depths.set(lower.id, count);
+	}
+	return depths;
+}
+
 /** True if the item is still in the room and nothing higher covers it. */
 export function isExposed(items: RoomItem[], itemId: number): boolean {
 	const target = items.find((i) => i.id === itemId && !i.picked);
@@ -168,7 +229,17 @@ function shuffle<T>(arr: T[], rand: () => number): T[] {
 	return copy;
 }
 
-/** Build a deterministic, solvable cluttered room for a level. */
+function pickSurface(surfaces: Surface[], rand: () => number): Surface {
+	const total = surfaces.reduce((acc, s) => acc + s.weight, 0);
+	let r = rand() * total;
+	for (const s of surfaces) {
+		r -= s.weight;
+		if (r <= 0) return s;
+	}
+	return surfaces[0];
+}
+
+/** Build a deterministic, solvable cluttered room with items anchored to room surfaces. */
 export function levelFor(level: number): GameState {
 	const lv = Math.max(1, Math.floor(level));
 	const shape = levelShape(lv);
@@ -176,7 +247,7 @@ export function levelFor(level: number): GameState {
 
 	const chosenCategories = shuffle(ALL_CATEGORIES, rand).slice(0, shape.categoryCount);
 
-	// Build basket specs: multiple baskets of 3 spread evenly across all categories.
+	// Build basket specs spread evenly across chosen categories.
 	const basketSpecs: { category: Category; need: number }[] = [];
 	for (let i = 0; i < shape.basketsTotal; i++) {
 		basketSpecs.push({
@@ -185,7 +256,7 @@ export function levelFor(level: number): GameState {
 		});
 	}
 
-	// Build item pool matching the exact basket quotas.
+	// Build item pool matching exact basket quotas.
 	const rawItems: { category: Category; variant: 0 | 1 | 2 }[] = [];
 	for (const spec of basketSpecs) {
 		for (let k = 0; k < spec.need; k++) {
@@ -194,31 +265,49 @@ export function levelFor(level: number): GameState {
 	}
 	const shuffledItems = shuffle(rawItems, rand);
 
-	// Spread piles across the whole panoramic room (two staggered rows + jitter) so it feels genuinely messy.
-	const marginX = 68;
-	const usableW = ROOM_W - marginX * 2;
-	const clusterCenters: { x: number; y: number }[] = [];
+	// Seed well-spaced pile centers on real physical surfaces so nothing floats on walls or forms giant towers.
+	const surfaces = ROOM_SURFACES[shape.theme];
+	const clusterCenters: { x: number; y: number; spreadX: number; spreadY: number }[] = [];
 	for (let c = 0; c < shape.clusters; c++) {
-		const frac = shape.clusters === 1 ? 0.5 : c / (shape.clusters - 1);
-		const row = c % 3;
-		const baseY = row === 0 ? 185 : row === 1 ? 305 : 410;
-		const jitterX = (rand() - 0.5) * 46;
-		const jitterY = (rand() - 0.5) * 52;
-		clusterCenters.push({
-			x: Math.max(marginX, Math.min(ROOM_W - marginX, marginX + frac * usableW + jitterX)),
-			y: Math.max(120, Math.min(ROOM_H - 58, baseY + jitterY))
-		});
+		let best: { x: number; y: number; spreadX: number; spreadY: number } | null = null;
+		let bestMinDist = -1;
+		for (let attempt = 0; attempt < 18; attempt++) {
+			const s = pickSurface(surfaces, rand);
+			const a = rand() * Math.PI * 2;
+			const dist = Math.sqrt(rand());
+			const cx = s.cx + Math.cos(a) * s.rx * dist * 0.85;
+			const cy = s.cy + Math.sin(a) * s.ry * dist * 0.8;
+			const minDist =
+				clusterCenters.length === 0
+					? 999
+					: Math.min(...clusterCenters.map((o) => Math.hypot(cx - o.x, cy - o.y)));
+			if (minDist > bestMinDist) {
+				bestMinDist = minDist;
+				best = {
+					x: cx,
+					y: cy,
+					spreadX: Math.min(68, Math.max(38, s.rx * 0.45)),
+					spreadY: Math.min(36, Math.max(18, s.ry * 0.72))
+				};
+			}
+			if (minDist >= 92) break;
+		}
+		clusterCenters.push(best!);
 	}
 
-	// Place items in dense overlapping piles with varied tilt across the room.
+	// Place items in readable, slightly overlapping piles around those surface anchors.
 	const items: RoomItem[] = shuffledItems.map((entry, idx) => {
 		const center = clusterCenters[idx % clusterCenters.length];
 		const angle = rand() * Math.PI * 2;
-		const spread = (idx < shape.clusters ? 20 : 68) * Math.sqrt(rand());
+		const mag = (idx < shape.clusters ? 0.35 : 0.92) * Math.sqrt(rand());
 		const r = 30;
-		const x = Math.round(Math.max(46, Math.min(ROOM_W - 46, center.x + Math.cos(angle) * spread)));
-		const y = Math.round(Math.max(96, Math.min(ROOM_H - 46, center.y + Math.sin(angle) * spread)));
-		const rot = Math.round((rand() - 0.5) * 68);
+		const x = Math.round(
+			Math.max(46, Math.min(ROOM_W - 46, center.x + Math.cos(angle) * center.spreadX * mag))
+		);
+		const y = Math.round(
+			Math.max(138, Math.min(ROOM_H - 46, center.y + Math.sin(angle) * center.spreadY * mag))
+		);
+		const rot = Math.round((rand() - 0.5) * 52);
 		return {
 			id: idx + 1,
 			category: entry.category,
@@ -232,8 +321,7 @@ export function levelFor(level: number): GameState {
 		};
 	});
 
-	// Order the first 3 active baskets to be distinct categories with the most exposed items at start,
-	// then shuffle the remaining baskets so the queue stays varied and lively.
+	// Order the first 3 active baskets to be distinct categories that are actually exposed at start.
 	const blocked = blockedIds(items);
 	const exposedCounts = new Map<Category, number>();
 	for (const item of items) {

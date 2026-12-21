@@ -61,21 +61,23 @@ function tone(
 	osc.stop(now + duration + 0.02);
 }
 
-/** Crisp warm pop as an item lifts into a basket. */
-export function playBasket(step: number) {
+/** Crisp warm pop as an item lifts into a basket, rising in pitch with streak. */
+export function playBasket(step: number, streak = 1) {
 	const scale = [523.25, 587.33, 659.25, 783.99, 880.0];
-	const freq = scale[Math.min(Math.max(0, step - 1), scale.length - 1)];
-	tone(freq * 0.75, 0.09, { type: 'triangle', gain: 0.11, endFreq: freq });
-	tone(freq, 0.22, { type: 'sine', gain: 0.15, delay: 0.02 });
-	tone(freq * 2, 0.12, { type: 'sine', gain: 0.05, delay: 0.02 });
+	const base = scale[Math.min(Math.max(0, step - 1), scale.length - 1)];
+	const climb = Math.pow(2, Math.min(Math.max(0, streak - 1), 6) / 12);
+	const freq = base * climb;
+	tone(freq * 0.72, 0.09, { type: 'triangle', gain: 0.12, endFreq: freq });
+	tone(freq, 0.24, { type: 'sine', gain: 0.16, delay: 0.02 });
+	tone(freq * 2, 0.14, { type: 'sine', gain: 0.055, delay: 0.02 });
 }
 
 /** Sparkly chime when a basket reaches its quota and slides out. */
 export function playBasketComplete() {
-	const notes = [523.25, 659.25, 783.99, 1046.5];
+	const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
 	notes.forEach((f, i) => {
-		tone(f, 0.3, { type: 'triangle', gain: 0.12, delay: i * 0.055 });
-		tone(f * 2, 0.18, { type: 'sine', gain: 0.04, delay: i * 0.055 });
+		tone(f, 0.34, { type: 'triangle', gain: 0.12, delay: i * 0.048 });
+		tone(f * 2, 0.2, { type: 'sine', gain: 0.045, delay: i * 0.048 });
 	});
 }
 
