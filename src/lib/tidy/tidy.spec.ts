@@ -5,6 +5,7 @@ import {
 	TRAY_SIZE,
 	UNDOS_PER_ROUND,
 	blockedIds,
+	coverDepths,
 	findHint,
 	isExposed,
 	levelFor,
@@ -19,7 +20,7 @@ describe('levelFor', () => {
 		const a = levelFor(1);
 		const b = levelFor(1);
 		expect(a).toEqual(b);
-		expect(a.items.length).toBe(120);
+		expect(a.items.length).toBe(24);
 		expect(a.baskets.length).toBe(ACTIVE_BASKETS);
 		expect(a.undosLeft).toBe(UNDOS_PER_ROUND);
 		expect(a.hintsLeft).toBe(HINTS_PER_ROUND);
@@ -50,6 +51,19 @@ describe('levelFor', () => {
 			expect(playable).toBe(true);
 		}
 	});
+
+	it('keeps items anchored on room surfaces with reasonable stacking depth', () => {
+		for (let lv = 1; lv <= 8; lv++) {
+			const s = levelFor(lv);
+			const depths = coverDepths(s.items);
+			const blocked = blockedIds(s.items);
+			expect(depths.size).toBe(blocked.size);
+			expect(Math.max(0, ...depths.values())).toBeLessThanOrEqual(6);
+			for (const item of s.items) {
+				expect(item.y).toBeGreaterThanOrEqual(138);
+			}
+		}
+	});
 });
 
 describe('pickItem, baskets, and tray', () => {
@@ -57,11 +71,10 @@ describe('pickItem, baskets, and tray', () => {
 		const s = levelFor(1);
 		const blocked = blockedIds(s.items);
 		const covered = s.items.find((i) => blocked.has(i.id));
-		if (covered) {
-			expect(isExposed(s.items, covered.id)).toBe(false);
-			expect(pickItem(s, covered.id).kind).toBe('blocked');
-			expect(s.moves).toBe(0);
-		}
+		expect(covered).toBeDefined();
+		expect(isExposed(s.items, covered!.id)).toBe(false);
+		expect(pickItem(s, covered!.id).kind).toBe('blocked');
+		expect(s.moves).toBe(0);
 	});
 
 	it('sends matching items directly to active basket and unmatched items to tray', () => {
@@ -103,7 +116,7 @@ describe('pickItem, baskets, and tray', () => {
 		const s = levelFor(1);
 		// Keep only items that are non-matching exposed, fill tray to TRAY_SIZE - 1.
 		const active = new Set(s.baskets.map((b) => b.category));
-		const inactiveCat = s.queue[0].category;
+		const inactiveCat = s.queue.find((b) => !active.has(b.category))!.category;
 		const inactiveItems = s.items.filter((i) => i.category === inactiveCat);
 
 		// Put all active items picked so none match, leaving inactive items to overflow.
