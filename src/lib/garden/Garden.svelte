@@ -348,7 +348,7 @@
 			observer.disconnect();
 			canvas.removeEventListener('pointerdown', down);
 			document.removeEventListener('visibilitychange', hidden);
-			delete window.__garden;
+			if (dev) delete window.__garden;
 		};
 	}
 
