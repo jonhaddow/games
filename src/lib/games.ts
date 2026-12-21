@@ -169,6 +169,21 @@ export const GAMES: Game[] = [
 				format: (n) => `${n} ${n === 1 ? 'level' : 'levels'}`
 			}
 		]
+	},
+	{
+		key: 'tidy',
+		name: 'Tidy Room',
+		path: '/tidy',
+		blurb: 'Dig through the clutter, fill the baskets',
+		boards: [
+			{
+				key: 'tidy',
+				title: 'Most rooms tidied',
+				order: 'high',
+				max: 10_000,
+				format: (n) => `${n} ${n === 1 ? 'room' : 'rooms'}`
+			}
+		]
 	}
 ];
 
