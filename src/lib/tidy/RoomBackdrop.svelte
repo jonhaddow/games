@@ -34,6 +34,17 @@
 			<!-- Curtains -->
 			<path d="M-16 -6 Q22 65 -6 178 L18 178 Q38 80 18 -6 Z" fill="#f09a9d" opacity="0.88" />
 			<path d="M166 -6 Q128 65 156 178 L132 178 Q112 80 132 -6 Z" fill="#f09a9d" opacity="0.88" />
+			<!-- Window sill -->
+			<rect
+				x="-12"
+				y="164"
+				width="174"
+				height="14"
+				rx="5"
+				fill="#fffaf4"
+				stroke="#d9b9a6"
+				stroke-width="2.5"
+			/>
 		</g>
 		<!-- Bed -->
 		<g transform="translate(300, 145)">
@@ -125,6 +136,17 @@
 			/>
 			<line x1="87" y1="0" x2="87" y2="146" stroke="#ffffff" stroke-width="7" />
 			<line x1="0" y1="73" x2="174" y2="73" stroke="#ffffff" stroke-width="7" />
+			<!-- Window sill -->
+			<rect
+				x="-12"
+				y="142"
+				width="198"
+				height="13"
+				rx="5"
+				fill="#f7fbf8"
+				stroke="#c3d4ca"
+				stroke-width="2.5"
+			/>
 		</g>
 		<!-- Pegboard & hanging utensils -->
 		<g transform="translate(596, 54)">
@@ -202,6 +224,9 @@
 			<rect x="60" y="24" width="18" height="52" rx="2" fill="#6395c2" />
 			<rect x="128" y="106" width="18" height="46" rx="2" fill="#76b07f" />
 			<rect x="148" y="100" width="16" height="52" rx="2" fill="#b382c9" />
+			<rect x="166" y="112" width="14" height="40" rx="2" fill="#e8ba54" />
+			<rect x="28" y="182" width="15" height="42" rx="2" fill="#6395c2" />
+			<rect x="46" y="176" width="17" height="48" rx="2" fill="#d97268" />
 		</g>
 		<!-- Wide desk surface -->
 		<rect x="48" y="274" width="764" height="22" rx="5" fill="#a8774e" />
@@ -271,6 +296,17 @@
 				transform="rotate(8 383 53)"
 			/>
 		</g>
+		<!-- Left & right side tables -->
+		<g transform="translate(64, 286)">
+			<rect x="0" y="0" width="96" height="16" rx="6" fill="#a8774e" />
+			<rect x="10" y="16" width="12" height="52" rx="3" fill="#8f623d" />
+			<rect x="74" y="16" width="12" height="52" rx="3" fill="#8f623d" />
+		</g>
+		<g transform="translate(700, 286)">
+			<rect x="0" y="0" width="96" height="16" rx="6" fill="#a8774e" />
+			<rect x="10" y="16" width="12" height="52" rx="3" fill="#8f623d" />
+			<rect x="74" y="16" width="12" height="52" rx="3" fill="#8f623d" />
+		</g>
 		<!-- Woven rug -->
 		<rect
 			x="108"
@@ -322,6 +358,30 @@
 			<rect x="122" y="16" width="92" height="40" rx="6" fill="#f5d27a" />
 			<rect x="16" y="68" width="90" height="40" rx="6" fill="#8ad0c7" />
 			<rect x="122" y="68" width="92" height="40" rx="6" fill="#b39ddb" />
+		</g>
+		<!-- Toy chest bench -->
+		<g transform="translate(592, 248)">
+			<rect
+				x="0"
+				y="18"
+				width="206"
+				height="58"
+				rx="10"
+				fill="#d9a573"
+				stroke="#9e7452"
+				stroke-width="4"
+			/>
+			<rect
+				x="-8"
+				y="6"
+				width="222"
+				height="22"
+				rx="8"
+				fill="#85c4e6"
+				stroke="#5393b8"
+				stroke-width="3"
+			/>
+			<rect x="86" y="38" width="34" height="10" rx="5" fill="#9e7452" />
 		</g>
 		<!-- Round play rug -->
 		<ellipse cx="470" cy="408" rx="300" ry="68" fill="#fff7e2" stroke="#85c4e6" stroke-width="7" />

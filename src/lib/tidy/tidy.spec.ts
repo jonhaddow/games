@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ACTIVE_BASKETS,
+	ALL_CATEGORIES,
 	HINTS_PER_ROUND,
+	TOTAL_UNIQUE_ITEMS,
 	TRAY_SIZE,
 	UNDOS_PER_ROUND,
+	VARIANTS_PER_CATEGORY,
 	blockedIds,
 	coverDepths,
 	findHint,
@@ -20,7 +23,10 @@ describe('levelFor', () => {
 		const a = levelFor(1);
 		const b = levelFor(1);
 		expect(a).toEqual(b);
-		expect(a.items.length).toBe(24);
+		expect(ALL_CATEGORIES.length).toBe(14);
+		expect(VARIANTS_PER_CATEGORY).toBe(6);
+		expect(TOTAL_UNIQUE_ITEMS).toBe(84);
+		expect(a.items.length).toBe(42);
 		expect(a.baskets.length).toBe(ACTIVE_BASKETS);
 		expect(a.undosLeft).toBe(UNDOS_PER_ROUND);
 		expect(a.hintsLeft).toBe(HINTS_PER_ROUND);
@@ -34,6 +40,18 @@ describe('levelFor', () => {
 			const matching = a.items.filter((i) => i.category === cat);
 			expect(matching.length).toBe(need);
 		}
+	});
+
+	it('uses distinct item variants across each category in fuller rooms', () => {
+		const s = levelFor(1);
+		const uniqueSprites = new Set(s.items.map((i) => `${i.category}:${i.variant}`));
+		expect(uniqueSprites.size).toBeGreaterThanOrEqual(30);
+
+		const deep = levelFor(9);
+		const deepCats = new Set(deep.items.map((i) => i.category));
+		expect(deepCats.size).toBe(ALL_CATEGORIES.length);
+		const deepSprites = new Set(deep.items.map((i) => `${i.category}:${i.variant}`));
+		expect(deepSprites.size).toBeGreaterThanOrEqual(72);
 	});
 
 	it('cycles room themes across levels', () => {
@@ -58,7 +76,7 @@ describe('levelFor', () => {
 			const depths = coverDepths(s.items);
 			const blocked = blockedIds(s.items);
 			expect(depths.size).toBe(blocked.size);
-			expect(Math.max(0, ...depths.values())).toBeLessThanOrEqual(6);
+			expect(Math.max(0, ...depths.values())).toBeLessThanOrEqual(9);
 			for (const item of s.items) {
 				expect(item.y).toBeGreaterThanOrEqual(138);
 			}

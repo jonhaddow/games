@@ -7,7 +7,25 @@ export const ACTIVE_BASKETS = 3;
 export const UNDOS_PER_ROUND = 1;
 export const HINTS_PER_ROUND = 1;
 
-export type Category = 'sock' | 'mug' | 'book' | 'toy' | 'snack' | 'plant' | 'shirt' | 'brush';
+export const VARIANTS_PER_CATEGORY = 6;
+
+export type ItemVariant = 0 | 1 | 2 | 3 | 4 | 5;
+
+export type Category =
+	| 'sock'
+	| 'mug'
+	| 'book'
+	| 'toy'
+	| 'snack'
+	| 'plant'
+	| 'shirt'
+	| 'brush'
+	| 'shoe'
+	| 'craft'
+	| 'tech'
+	| 'dish'
+	| 'music'
+	| 'cozy';
 
 export type RoomTheme = 'bedroom' | 'kitchen' | 'desk' | 'living' | 'playroom';
 
@@ -21,13 +39,19 @@ export type CategoryMeta = {
 
 export const CATEGORIES: Record<Category, CategoryMeta> = {
 	sock: { key: 'sock', label: 'Socks', colour: '#ef6c7b', tint: '#ffe3e7', dark: '#9e3342' },
-	mug: { key: 'mug', label: 'Mugs', colour: '#2fa69e', tint: '#dcf6f3', dark: '#18635e' },
-	book: { key: 'book', label: 'Books', colour: '#5572c6', tint: '#e4eaff', dark: '#2c3f7a' },
+	mug: { key: 'mug', label: 'Mugs', colour: '#26a69a', tint: '#dcf6f3', dark: '#18635e' },
+	book: { key: 'book', label: 'Books', colour: '#4e6bc9', tint: '#e4eaff', dark: '#2c3f7a' },
 	toy: { key: 'toy', label: 'Toys', colour: '#eab32e', tint: '#fff5d4', dark: '#8c6409' },
-	snack: { key: 'snack', label: 'Snacks', colour: '#ec7c32', tint: '#ffebd9', dark: '#944411' },
-	plant: { key: 'plant', label: 'Plants', colour: '#4ea358', tint: '#e1f5e3', dark: '#26612d' },
-	shirt: { key: 'shirt', label: 'Clothes', colour: '#3fa2d6', tint: '#dff2fc', dark: '#1b5f85' },
-	brush: { key: 'brush', label: 'Care', colour: '#9b6ad6', tint: '#f1e7fc', dark: '#5b318f' }
+	snack: { key: 'snack', label: 'Snacks', colour: '#f08024', tint: '#ffebd9', dark: '#944411' },
+	plant: { key: 'plant', label: 'Plants', colour: '#3fa352', tint: '#e1f5e3', dark: '#26612d' },
+	shirt: { key: 'shirt', label: 'Clothes', colour: '#2e9bd6', tint: '#dff2fc', dark: '#1b5f85' },
+	brush: { key: 'brush', label: 'Care', colour: '#9b62d6', tint: '#f1e7fc', dark: '#5b318f' },
+	shoe: { key: 'shoe', label: 'Shoes', colour: '#9e603b', tint: '#f7e6da', dark: '#663a1f' },
+	craft: { key: 'craft', label: 'Crafts', colour: '#df4e9a', tint: '#fde4f0', dark: '#8c2257' },
+	tech: { key: 'tech', label: 'Tech', colour: '#4b6378', tint: '#e3edf5', dark: '#273847' },
+	dish: { key: 'dish', label: 'Dishes', colour: '#cf3f3f', tint: '#fde5e4', dark: '#822323' },
+	music: { key: 'music', label: 'Music', colour: '#76942a', tint: '#eff4dc', dark: '#465915' },
+	cozy: { key: 'cozy', label: 'Cozy', colour: '#b36a88', tint: '#f7e8ef', dark: '#6e3a50' }
 };
 
 export const ALL_CATEGORIES: Category[] = [
@@ -38,8 +62,25 @@ export const ALL_CATEGORIES: Category[] = [
 	'snack',
 	'plant',
 	'shirt',
-	'brush'
+	'brush',
+	'shoe',
+	'craft',
+	'tech',
+	'dish',
+	'music',
+	'cozy'
 ];
+
+export const TOTAL_UNIQUE_ITEMS = ALL_CATEGORIES.length * VARIANTS_PER_CATEGORY;
+
+/** Categories that naturally belong in each room, blended with surprise clutter. */
+const THEME_CATEGORIES: Record<RoomTheme, Category[]> = {
+	bedroom: ['sock', 'shirt', 'cozy', 'book', 'brush', 'shoe'],
+	kitchen: ['dish', 'mug', 'snack', 'plant', 'cozy', 'craft'],
+	desk: ['book', 'tech', 'craft', 'mug', 'plant', 'music'],
+	living: ['cozy', 'book', 'music', 'plant', 'mug', 'dish'],
+	playroom: ['toy', 'craft', 'music', 'shoe', 'sock', 'snack']
+};
 
 export const THEMES: RoomTheme[] = ['bedroom', 'kitchen', 'desk', 'living', 'playroom'];
 
@@ -62,43 +103,49 @@ type Surface = {
 /** Physical surfaces in each room backdrop (860 × 500) where clutter rests. */
 const ROOM_SURFACES: Record<RoomTheme, Surface[]> = {
 	bedroom: [
-		{ cx: 430, cy: 408, rx: 220, ry: 44, weight: 4 }, // oval rug
-		{ cx: 430, cy: 294, rx: 105, ry: 28, weight: 2 }, // bed edge / duvet
-		{ cx: 145, cy: 392, rx: 68, ry: 36, weight: 1.5 }, // left floor
-		{ cx: 740, cy: 396, rx: 64, ry: 34, weight: 1.5 }, // right floor
-		{ cx: 662, cy: 256, rx: 24, ry: 10, weight: 0.6 } // nightstand top
+		{ cx: 430, cy: 408, rx: 255, ry: 52, weight: 4.5 }, // oval rug
+		{ cx: 430, cy: 294, rx: 122, ry: 34, weight: 2.8 }, // bed duvet
+		{ cx: 145, cy: 388, rx: 86, ry: 44, weight: 2.2 }, // left floor
+		{ cx: 735, cy: 388, rx: 82, ry: 44, weight: 2.2 }, // right floor
+		{ cx: 662, cy: 256, rx: 36, ry: 12, weight: 0.9 }, // nightstand top
+		{ cx: 162, cy: 212, rx: 68, ry: 10, weight: 0.8 } // window sill
 	],
 	kitchen: [
-		{ cx: 430, cy: 312, rx: 350, ry: 14, weight: 2.5 }, // butcher block counter
-		{ cx: 185, cy: 416, rx: 115, ry: 34, weight: 2 }, // left floor/front
-		{ cx: 430, cy: 420, rx: 120, ry: 34, weight: 2.5 }, // middle floor/front
-		{ cx: 675, cy: 416, rx: 115, ry: 34, weight: 2 }, // right floor/front
-		{ cx: 166, cy: 158, rx: 82, ry: 8, weight: 0.7 } // lower wall shelf
+		{ cx: 430, cy: 312, rx: 382, ry: 16, weight: 3.2 }, // butcher block counter
+		{ cx: 168, cy: 410, rx: 128, ry: 44, weight: 2.5 }, // left floor/front
+		{ cx: 430, cy: 418, rx: 136, ry: 44, weight: 2.8 }, // middle floor/front
+		{ cx: 692, cy: 410, rx: 128, ry: 44, weight: 2.5 }, // right floor/front
+		{ cx: 166, cy: 158, rx: 98, ry: 10, weight: 1.0 }, // lower wall shelf
+		{ cx: 435, cy: 186, rx: 74, ry: 10, weight: 0.8 } // window sill
 	],
 	desk: [
-		{ cx: 430, cy: 378, rx: 285, ry: 52, weight: 5 }, // wide oak desk
-		{ cx: 150, cy: 356, rx: 72, ry: 32, weight: 1.5 }, // left desk corner
-		{ cx: 710, cy: 356, rx: 72, ry: 32, weight: 1.5 }, // right desk corner
-		{ cx: 695, cy: 256, rx: 64, ry: 10, weight: 0.8 } // shelf lip
+		{ cx: 430, cy: 378, rx: 325, ry: 60, weight: 5.2 }, // wide oak desk
+		{ cx: 140, cy: 356, rx: 84, ry: 40, weight: 2.2 }, // left desk corner
+		{ cx: 720, cy: 356, rx: 84, ry: 40, weight: 2.2 }, // right desk corner
+		{ cx: 695, cy: 256, rx: 78, ry: 12, weight: 1.0 }, // bookshelf bottom lip
+		{ cx: 695, cy: 180, rx: 72, ry: 10, weight: 0.8 } // middle bookshelf
 	],
 	living: [
-		{ cx: 430, cy: 412, rx: 250, ry: 44, weight: 4.5 }, // woven rug
-		{ cx: 430, cy: 274, rx: 155, ry: 26, weight: 2.5 }, // sofa cushions
-		{ cx: 112, cy: 398, rx: 46, ry: 32, weight: 1 }, // left floor
-		{ cx: 750, cy: 398, rx: 46, ry: 32, weight: 1 } // right floor
+		{ cx: 430, cy: 410, rx: 295, ry: 52, weight: 4.8 }, // woven rug
+		{ cx: 430, cy: 274, rx: 182, ry: 32, weight: 3.0 }, // sofa cushions
+		{ cx: 106, cy: 392, rx: 60, ry: 40, weight: 1.8 }, // left floor
+		{ cx: 754, cy: 392, rx: 60, ry: 40, weight: 1.8 }, // right floor
+		{ cx: 112, cy: 298, rx: 46, ry: 14, weight: 0.8 }, // left side table
+		{ cx: 748, cy: 298, rx: 46, ry: 14, weight: 0.8 } // right side table
 	],
 	playroom: [
-		{ cx: 470, cy: 408, rx: 235, ry: 48, weight: 4.5 }, // round play rug
-		{ cx: 155, cy: 396, rx: 74, ry: 34, weight: 2 }, // left floor
-		{ cx: 760, cy: 402, rx: 52, ry: 32, weight: 1.5 }, // right floor
-		{ cx: 195, cy: 170, rx: 82, ry: 10, weight: 0.8 } // toy cubby top
+		{ cx: 468, cy: 406, rx: 275, ry: 56, weight: 4.8 }, // round play rug
+		{ cx: 145, cy: 392, rx: 92, ry: 44, weight: 2.5 }, // left floor
+		{ cx: 756, cy: 394, rx: 70, ry: 42, weight: 2.2 }, // right floor
+		{ cx: 195, cy: 170, rx: 98, ry: 12, weight: 1.1 }, // toy cubby top
+		{ cx: 695, cy: 274, rx: 96, ry: 18, weight: 1.2 } // bench / toy chest top
 	]
 };
 
 export type RoomItem = {
 	id: number;
 	category: Category;
-	variant: 0 | 1 | 2;
+	variant: ItemVariant;
 	x: number;
 	y: number;
 	r: number;
@@ -162,13 +209,13 @@ export type LevelShape = {
 	clusters: number;
 };
 
-/** Snappy ramp: Room 1 starts at 24 items (8 baskets) and climbs steadily. */
+/** Full, lived-in ramp: Room 1 starts at 42 items (14 baskets) across 6 categories and climbs to 108 items. */
 export function levelShape(level: number): LevelShape {
 	const lv = Math.max(1, Math.floor(level));
 	const theme = THEMES[(lv - 1) % THEMES.length];
-	const categoryCount = Math.min(ALL_CATEGORIES.length, 4 + (lv - 1));
-	const basketsTotal = Math.min(28, 8 + (lv - 1) * 2);
-	const clusters = Math.min(14, 6 + Math.floor((lv - 1) * 1.2));
+	const categoryCount = Math.min(ALL_CATEGORIES.length, 6 + (lv - 1));
+	const basketsTotal = Math.min(36, 14 + (lv - 1) * 3);
+	const clusters = Math.min(18, 10 + Math.floor((lv - 1) * 1.5));
 	return { theme, categoryCount, basketsTotal, perBasket: 3, clusters };
 }
 
@@ -177,7 +224,7 @@ export function itemsOverlap(a: RoomItem, b: RoomItem): boolean {
 	const dx = a.x - b.x;
 	const dy = a.y - b.y;
 	const dist = Math.hypot(dx, dy);
-	return dist < (a.r + b.r) * 0.56;
+	return dist < (a.r + b.r) * 0.54;
 }
 
 /** IDs of all unpicked items that are currently blocked by a higher unpicked item. */
@@ -233,7 +280,17 @@ export function levelFor(level: number): GameState {
 	const shape = levelShape(lv);
 	const rand = seeded(lv * 7919 + 1337);
 
-	const chosenCategories = shuffle(ALL_CATEGORIES, rand).slice(0, shape.categoryCount);
+	// Blend room-fitting categories with surprise out-of-place clutter for personality and variety.
+	const affinity = shuffle(THEME_CATEGORIES[shape.theme], rand);
+	const others = shuffle(
+		ALL_CATEGORIES.filter((c) => !THEME_CATEGORIES[shape.theme].includes(c)),
+		rand
+	);
+	const affinityTake = Math.min(affinity.length, Math.ceil(shape.categoryCount * 0.6));
+	const chosenCategories = shuffle(
+		[...affinity.slice(0, affinityTake), ...others].slice(0, shape.categoryCount),
+		rand
+	);
 
 	// Build basket specs spread evenly across chosen categories.
 	const basketSpecs: { category: Category; need: number }[] = [];
@@ -244,11 +301,20 @@ export function levelFor(level: number): GameState {
 		});
 	}
 
-	// Build item pool matching exact basket quotas.
-	const rawItems: { category: Category; variant: 0 | 1 | 2 }[] = [];
+	// Build item pool matching exact basket quotas, cycling through shuffled unique variants per category.
+	const variantOrder = new Map<Category, ItemVariant[]>();
+	const variantCursor = new Map<Category, number>();
+	for (const cat of chosenCategories) {
+		variantOrder.set(cat, shuffle([0, 1, 2, 3, 4, 5] as ItemVariant[], rand));
+		variantCursor.set(cat, 0);
+	}
+	const rawItems: { category: Category; variant: ItemVariant }[] = [];
 	for (const spec of basketSpecs) {
+		const order = variantOrder.get(spec.category)!;
 		for (let k = 0; k < spec.need; k++) {
-			rawItems.push({ category: spec.category, variant: (k % 3) as 0 | 1 | 2 });
+			const cur = variantCursor.get(spec.category) ?? 0;
+			rawItems.push({ category: spec.category, variant: order[cur % order.length] });
+			variantCursor.set(spec.category, cur + 1);
 		}
 	}
 	const shuffledItems = shuffle(rawItems, rand);
@@ -259,12 +325,12 @@ export function levelFor(level: number): GameState {
 	for (let c = 0; c < shape.clusters; c++) {
 		let best: { x: number; y: number; spreadX: number; spreadY: number } | null = null;
 		let bestMinDist = -1;
-		for (let attempt = 0; attempt < 18; attempt++) {
+		for (let attempt = 0; attempt < 24; attempt++) {
 			const s = pickSurface(surfaces, rand);
 			const a = rand() * Math.PI * 2;
 			const dist = Math.sqrt(rand());
-			const cx = s.cx + Math.cos(a) * s.rx * dist * 0.85;
-			const cy = s.cy + Math.sin(a) * s.ry * dist * 0.8;
+			const cx = s.cx + Math.cos(a) * s.rx * dist * 0.9;
+			const cy = s.cy + Math.sin(a) * s.ry * dist * 0.85;
 			const minDist =
 				clusterCenters.length === 0
 					? 999
@@ -274,28 +340,28 @@ export function levelFor(level: number): GameState {
 				best = {
 					x: cx,
 					y: cy,
-					spreadX: Math.min(68, Math.max(38, s.rx * 0.45)),
-					spreadY: Math.min(36, Math.max(18, s.ry * 0.72))
+					spreadX: Math.min(76, Math.max(42, s.rx * 0.48)),
+					spreadY: Math.min(40, Math.max(18, s.ry * 0.78))
 				};
 			}
-			if (minDist >= 92) break;
+			if (minDist >= 82) break;
 		}
 		clusterCenters.push(best!);
 	}
 
-	// Place items in readable, slightly overlapping piles around those surface anchors.
+	// Place items in rich, readable, slightly overlapping piles around those surface anchors.
 	const items: RoomItem[] = shuffledItems.map((entry, idx) => {
 		const center = clusterCenters[idx % clusterCenters.length];
 		const angle = rand() * Math.PI * 2;
-		const mag = (idx < shape.clusters ? 0.35 : 0.92) * Math.sqrt(rand());
-		const r = 30;
+		const mag = (idx < shape.clusters ? 0.32 : 0.95) * Math.sqrt(rand());
+		const r = 28;
 		const x = Math.round(
-			Math.max(46, Math.min(ROOM_W - 46, center.x + Math.cos(angle) * center.spreadX * mag))
+			Math.max(42, Math.min(ROOM_W - 42, center.x + Math.cos(angle) * center.spreadX * mag))
 		);
 		const y = Math.round(
-			Math.max(138, Math.min(ROOM_H - 46, center.y + Math.sin(angle) * center.spreadY * mag))
+			Math.max(138, Math.min(ROOM_H - 42, center.y + Math.sin(angle) * center.spreadY * mag))
 		);
-		const rot = Math.round((rand() - 0.5) * 52);
+		const rot = Math.round((rand() - 0.5) * 56);
 		return {
 			id: idx + 1,
 			category: entry.category,

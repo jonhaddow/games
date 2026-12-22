@@ -20,6 +20,7 @@
 		ROOM_H,
 		ROOM_W,
 		THEME_LABELS,
+		TOTAL_UNIQUE_ITEMS,
 		TRAY_SIZE,
 		coverDepths,
 		levelFor,
@@ -28,7 +29,8 @@
 		useHint,
 		useUndo,
 		type Category,
-		type GameState
+		type GameState,
+		type ItemVariant
 	} from './tidy.ts';
 
 	type Props = {
@@ -43,7 +45,7 @@
 	type Flyer = {
 		uid: number;
 		category: Category;
-		variant: 0 | 1 | 2;
+		variant: ItemVariant;
 		sx: number;
 		sy: number;
 		ex: number;
@@ -195,7 +197,7 @@
 
 	function spawnFlyer(
 		category: Category,
-		variant: 0 | 1 | 2,
+		variant: ItemVariant,
 		fromEl: Element | null,
 		toEl: Element | null,
 		dest: 'basket' | 'tray'
@@ -382,19 +384,30 @@
 							stroke="#e4a9a9"
 							stroke-width="3"
 						/>
-						<g transform="translate(56, 66) rotate(-14)">
+						<g transform="translate(34, 74) rotate(-18) scale(0.82)">
+							<ItemArt category="shoe" variant={0} />
+						</g>
+						<g transform="translate(72, 54) rotate(10) scale(0.84)">
 							<ItemArt category="sock" variant={0} />
 						</g>
-						<g transform="translate(110, 58) rotate(8)">
-							<ItemArt category="mug" variant={0} />
+						<g transform="translate(110, 32) rotate(-6) scale(0.7)">
+							<ItemArt category="music" variant={0} />
 						</g>
-						<g transform="translate(164, 68) rotate(-8)">
-							<ItemArt category="plant" variant={0} />
+						<g transform="translate(110, 78) rotate(2) scale(0.88)">
+							<ItemArt category="mug" variant={5} />
+						</g>
+						<g transform="translate(150, 52) rotate(14) scale(0.84)">
+							<ItemArt category="tech" variant={0} />
+						</g>
+						<g transform="translate(186, 74) rotate(-10) scale(0.84)">
+							<ItemArt category="plant" variant={5} />
 						</g>
 					</svg>
 				</div>
 				<h1>Tidy Room</h1>
-				<p class="subtitle">Dig through the clutter, fill the baskets, keep the tray clear.</p>
+				<p class="subtitle">
+					Dig through {TOTAL_UNIQUE_ITEMS} unique items, fill the baskets, keep the tray clear.
+				</p>
 				<div class="menu-stats">
 					<span>Rooms tidied</span>
 					<strong>{cleared}</strong>
@@ -516,7 +529,8 @@
 						{@const isHint = game.hintItemId === item.id}
 						{@const isWiggle = wiggleId === item.id}
 						{@const isMatch = activeCats.has(item.category)}
-						{@const depthScale = depth === 0 ? (isMatch ? 1.04 : 1) : depth === 1 ? 0.94 : 0.9}
+						{@const depthScale =
+							depth === 0 ? (isMatch ? 1.04 : 1) : depth === 1 ? 0.94 : depth === 2 ? 0.9 : 0.86}
 						{#if isHint}
 							<circle
 								class="hint-ring"
@@ -529,7 +543,8 @@
 						<g
 							class="room-item"
 							class:blocked={isBlocked}
-							class:deep={depth >= 2}
+							class:deep={depth === 2}
+							class:deepest={depth >= 3}
 							class:exposed={!isBlocked}
 							class:hint={isHint}
 							class:wiggle={isWiggle}
@@ -999,8 +1014,12 @@
 		opacity: 0.9;
 	}
 	.room-item.deep {
-		filter: brightness(0.82) saturate(0.68);
-		opacity: 0.84;
+		filter: brightness(0.84) saturate(0.72);
+		opacity: 0.86;
+	}
+	.room-item.deepest {
+		filter: brightness(0.74) saturate(0.6);
+		opacity: 0.78;
 	}
 	.room-item .item-art {
 		transition: transform 0.18s cubic-bezier(0.22, 1.3, 0.36, 1);
