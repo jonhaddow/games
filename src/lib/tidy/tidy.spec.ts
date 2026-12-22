@@ -171,7 +171,7 @@ describe('undo and hint', () => {
 		expect(useUndo(s)).toBe(false);
 	});
 
-	it('allows HINTS_PER_ROUND hints per round and prefers an active-basket match', () => {
+	it('allows HINTS_PER_ROUND hints per round without burning a hint while one is active', () => {
 		const s = levelFor(1);
 		const active = new Set(s.baskets.map((b) => b.category));
 		for (let h = 0; h < HINTS_PER_ROUND; h++) {
@@ -181,6 +181,10 @@ describe('undo and hint', () => {
 			expect(active.has(item.category)).toBe(true);
 			expect(s.hintsLeft).toBe(HINTS_PER_ROUND - h - 1);
 			expect(s.hintItemId).toBe(id);
+			// Calling useHint again before picking does not burn another hint.
+			expect(useHint(s)).toBeNull();
+			expect(s.hintsLeft).toBe(HINTS_PER_ROUND - h - 1);
+			pickItem(s, id!);
 		}
 		expect(useHint(s)).toBeNull();
 	});

@@ -302,6 +302,9 @@
 					localStorage.setItem(SAVE, String(cleared));
 					void postScore('tidy', cleared);
 				}
+			} else if (res.lost) {
+				playLose();
+				phase = 'lost';
 			}
 			return;
 		}
@@ -620,7 +623,11 @@
 				<span>Undo</span>
 				<span class="badge">{game.undosLeft}</span>
 			</button>
-			<button class="action-btn" disabled={game.hintsLeft <= 0} onclick={handleHint}>
+			<button
+				class="action-btn"
+				disabled={game.hintsLeft <= 0 || game.hintItemId !== null}
+				onclick={handleHint}
+			>
 				<span>Hint</span>
 				<span class="badge">{game.hintsLeft}</span>
 			</button>
@@ -867,8 +874,8 @@
 	.baskets {
 		display: flex;
 		align-items: stretch;
-		gap: 8px;
-		padding: 4px 12px 8px;
+		gap: 6px;
+		padding: 4px 10px 8px;
 	}
 	.basket {
 		flex: 1;
@@ -876,10 +883,10 @@
 		display: flex;
 		align-items: center;
 		gap: 5px;
-		padding: 6px 7px;
+		padding: 5px 6px;
 		background: var(--tint);
 		border: 2.5px solid var(--accent);
-		border-radius: 15px;
+		border-radius: 14px;
 		box-shadow: 0 3px 0 rgba(74, 46, 26, 0.14);
 	}
 	.basket-enter {
@@ -889,9 +896,9 @@
 		animation: basketPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
 	}
 	.basket-icon {
-		flex: 0 0 30px;
-		width: 30px;
-		height: 30px;
+		flex: 0 0 26px;
+		width: 26px;
+		height: 26px;
 	}
 	.basket-icon svg {
 		width: 100%;
@@ -911,11 +918,13 @@
 		gap: 4px;
 	}
 	.basket-label {
-		font-size: 12px;
+		font-size: 11.5px;
 		font-weight: 800;
 		color: var(--dark);
-		line-height: 1;
+		line-height: 1.05;
 		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.basket-count {
 		font-size: 10px;
@@ -941,13 +950,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 34px;
-		padding: 0 6px;
-		border-radius: 14px;
+		min-width: 30px;
+		padding: 0 5px;
+		border-radius: 13px;
 		background: #e6d5c3;
 		border: 2px dashed #9e7e62;
 		color: #6b4c35;
-		font-size: 13px;
+		font-size: 12px;
 		font-weight: 800;
 	}
 

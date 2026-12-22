@@ -195,6 +195,7 @@ export type PickOutcome =
 			completedBaskets: number[];
 			autoDrained: { itemId: number; basketId: number }[];
 			won: boolean;
+			lost: boolean;
 	  }
 	| { kind: 'tray'; itemId: number; trayIndex: number; lost: boolean };
 
@@ -318,10 +319,10 @@ export function levelFor(level: number): GameState {
 	const shuffledItems = shuffle(rawItems, rand);
 
 	// Layer 1: dense jittered full-room carpet (13 cols × 8 rows = 104 slots) so no bare floor shows.
-	const MIN_X = 28;
-	const MAX_X = ROOM_W - 28;
-	const MIN_Y = 114;
-	const MAX_Y = ROOM_H - 26;
+	const MIN_X = 38;
+	const MAX_X = ROOM_W - 38;
+	const MIN_Y = 116;
+	const MAX_Y = ROOM_H - 36;
 	const cols = 13;
 	const rows = 8;
 	const stepX = (MAX_X - MIN_X) / (cols - 1);
@@ -522,20 +523,32 @@ export function pickItem(state: GameState, itemId: number): PickOutcome {
 	if (!item) return { kind: 'missing' };
 	if (!isExposed(state.items, itemId)) return { kind: 'blocked', itemId };
 
+	const basket = state.baskets.find((b) => b.category === item.category && b.got < b.need);
+	if (!basket && state.tray.length >= TRAY_SIZE) return { kind: 'blocked', itemId };
+
 	state.undoSnapshot = makeSnapshot(state);
 	state.hintItemId = null;
 	item.picked = true;
 	state.moves += 1;
 
-	const basket = state.baskets.find((b) => b.category === item.category && b.got < b.need);
 	if (basket) {
 		basket.got += 1;
 		const completedBaskets: number[] = [];
 		const autoDrained: { itemId: number; basketId: number }[] = [];
 		refillAndDrain(state, completedBaskets, autoDrained);
 		const won = isWon(state);
+		const lost = !won && isStuck(state);
 		if (won) state.status = 'won';
-		return { kind: 'basket', itemId, basketId: basket.id, completedBaskets, autoDrained, won };
+		else if (lost) state.status = 'lost';
+		return {
+			kind: 'basket',
+			itemId,
+			basketId: basket.id,
+			completedBaskets,
+			autoDrained,
+			won,
+			lost
+		};
 	}
 
 	const trayIndex = state.tray.length;
@@ -595,9 +608,9 @@ export function findHint(state: GameState): number | null {
 	return best.id;
 }
 
-/** Use the round's single hint. Returns the highlighted item ID, or null if unavailable. */
+/** Use a round hint. Returns the highlighted item ID, or null if unavailable or already showing. */
 export function useHint(state: GameState): number | null {
-	if (state.status !== 'playing' || state.hintsLeft <= 0) return null;
+	if (state.status !== 'playing' || state.hintsLeft <= 0 || state.hintItemId !== null) return null;
 	const id = findHint(state);
 	if (id === null) return null;
 	state.hintsLeft -= 1;
