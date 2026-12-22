@@ -7,7 +7,7 @@ test('play tidy room, pan horizontally, use single hint and undo', async ({ page
 	await page.getByRole('button', { name: 'Start Tidying' }).click();
 
 	await expect(page.getByText('Room 1 · Bedroom')).toBeVisible();
-	await expect(page.getByText('0 / 24 cleared')).toBeVisible();
+	await expect(page.getByText('0 / 140 cleared')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Pan left' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Pan right' })).toHaveCount(0);
 
@@ -19,11 +19,11 @@ test('play tidy room, pan horizontally, use single hint and undo', async ({ page
 	}));
 	expect(dims.scrollWidth).toBeGreaterThan(dims.clientWidth);
 
-	// Hint works once, highlights an item, and disables afterward.
+	// Hint highlights an item and decrements remaining hints.
 	const hintBtn = page.getByRole('button', { name: /Hint/ });
 	await expect(hintBtn).toBeEnabled();
 	await hintBtn.click();
-	await expect(hintBtn).toBeDisabled();
+	await expect(hintBtn).toContainText('1');
 	await expect(page.locator('.room-item.hint')).toBeVisible();
 	await page.waitForTimeout(350);
 	await page.screenshot({ path: 'test-results/tidy-play.png' });
@@ -31,12 +31,12 @@ test('play tidy room, pan horizontally, use single hint and undo', async ({ page
 	// Tapping the hinted item collects it.
 	const hinted = page.locator('.room-item.hint .item-art');
 	await hinted.click();
-	await expect(page.getByText('1 / 24 cleared')).toBeVisible();
+	await expect(page.getByText('1 / 140 cleared')).toBeVisible();
 
-	// Undo works once, restores the item, and disables afterward.
+	// Undo restores the item and disables until another move is made.
 	const undoBtn = page.getByRole('button', { name: /Undo/ });
 	await expect(undoBtn).toBeEnabled();
 	await undoBtn.click();
-	await expect(page.getByText('0 / 24 cleared')).toBeVisible();
+	await expect(page.getByText('0 / 140 cleared')).toBeVisible();
 	await expect(undoBtn).toBeDisabled();
 });

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ACTIVE_BASKETS,
+	ALL_CATEGORIES,
 	HINTS_PER_ROUND,
+	TOTAL_UNIQUE_ITEMS,
 	TRAY_SIZE,
 	UNDOS_PER_ROUND,
+	VARIANTS_PER_CATEGORY,
 	blockedIds,
 	coverDepths,
 	findHint,
@@ -20,7 +23,10 @@ describe('levelFor', () => {
 		const a = levelFor(1);
 		const b = levelFor(1);
 		expect(a).toEqual(b);
-		expect(a.items.length).toBe(24);
+		expect(ALL_CATEGORIES.length).toBe(14);
+		expect(VARIANTS_PER_CATEGORY).toBe(6);
+		expect(TOTAL_UNIQUE_ITEMS).toBe(84);
+		expect(a.items.length).toBe(140);
 		expect(a.baskets.length).toBe(ACTIVE_BASKETS);
 		expect(a.undosLeft).toBe(UNDOS_PER_ROUND);
 		expect(a.hintsLeft).toBe(HINTS_PER_ROUND);
@@ -34,6 +40,18 @@ describe('levelFor', () => {
 			const matching = a.items.filter((i) => i.category === cat);
 			expect(matching.length).toBe(need);
 		}
+	});
+
+	it('uses distinct item variants across each category in fuller rooms', () => {
+		const s = levelFor(1);
+		const uniqueSprites = new Set(s.items.map((i) => `${i.category}:${i.variant}`));
+		expect(uniqueSprites.size).toBeGreaterThanOrEqual(48);
+
+		const deep = levelFor(9);
+		const deepCats = new Set(deep.items.map((i) => i.category));
+		expect(deepCats.size).toBe(ALL_CATEGORIES.length);
+		const deepSprites = new Set(deep.items.map((i) => `${i.category}:${i.variant}`));
+		expect(deepSprites.size).toBe(TOTAL_UNIQUE_ITEMS);
 	});
 
 	it('cycles room themes across levels', () => {
@@ -53,14 +71,14 @@ describe('levelFor', () => {
 	});
 
 	it('keeps items anchored on room surfaces with reasonable stacking depth', () => {
-		for (let lv = 1; lv <= 8; lv++) {
+		for (let lv = 1; lv <= 9; lv++) {
 			const s = levelFor(lv);
 			const depths = coverDepths(s.items);
 			const blocked = blockedIds(s.items);
 			expect(depths.size).toBe(blocked.size);
-			expect(Math.max(0, ...depths.values())).toBeLessThanOrEqual(6);
+			expect(Math.max(0, ...depths.values())).toBeLessThanOrEqual(10);
 			for (const item of s.items) {
-				expect(item.y).toBeGreaterThanOrEqual(138);
+				expect(item.y).toBeGreaterThanOrEqual(114);
 			}
 		}
 	});
@@ -136,28 +154,38 @@ describe('pickItem, baskets, and tray', () => {
 	});
 });
 
-describe('undo and hint (1 per round)', () => {
-	it('allows exactly 1 undo per round and restores state', () => {
+describe('undo and hint', () => {
+	it('allows UNDOS_PER_ROUND undos per round and restores state', () => {
 		const s = levelFor(1);
-		const hint = findHint(s)!;
-		pickItem(s, hint);
-		expect(s.moves).toBe(1);
-		expect(useUndo(s)).toBe(true);
-		expect(s.moves).toBe(0);
-		expect(s.undosLeft).toBe(0);
-		expect(s.items.find((i) => i.id === hint)!.picked).toBe(false);
+		for (let u = 0; u < UNDOS_PER_ROUND; u++) {
+			const hint = findHint(s)!;
+			pickItem(s, hint);
+			expect(s.moves).toBe(1);
+			expect(useUndo(s)).toBe(true);
+			expect(s.moves).toBe(0);
+			expect(s.undosLeft).toBe(UNDOS_PER_ROUND - u - 1);
+			expect(s.items.find((i) => i.id === hint)!.picked).toBe(false);
+		}
+		const extra = findHint(s)!;
+		pickItem(s, extra);
 		expect(useUndo(s)).toBe(false);
 	});
 
-	it('allows exactly 1 hint per round and prefers an active-basket match', () => {
+	it('allows HINTS_PER_ROUND hints per round without burning a hint while one is active', () => {
 		const s = levelFor(1);
 		const active = new Set(s.baskets.map((b) => b.category));
-		const id = useHint(s);
-		expect(id).not.toBeNull();
-		const item = s.items.find((i) => i.id === id)!;
-		expect(active.has(item.category)).toBe(true);
-		expect(s.hintsLeft).toBe(0);
-		expect(s.hintItemId).toBe(id);
+		for (let h = 0; h < HINTS_PER_ROUND; h++) {
+			const id = useHint(s);
+			expect(id).not.toBeNull();
+			const item = s.items.find((i) => i.id === id)!;
+			expect(active.has(item.category)).toBe(true);
+			expect(s.hintsLeft).toBe(HINTS_PER_ROUND - h - 1);
+			expect(s.hintItemId).toBe(id);
+			// Calling useHint again before picking does not burn another hint.
+			expect(useHint(s)).toBeNull();
+			expect(s.hintsLeft).toBe(HINTS_PER_ROUND - h - 1);
+			pickItem(s, id!);
+		}
 		expect(useHint(s)).toBeNull();
 	});
 });
