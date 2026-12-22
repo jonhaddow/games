@@ -1,11 +1,11 @@
 import { seeded } from '#lib/random.ts';
 
-export const ROOM_W = 860;
-export const ROOM_H = 500;
-export const TRAY_SIZE = 5;
+export const ROOM_W = 720;
+export const ROOM_H = 560;
+export const TRAY_SIZE = 7;
 export const ACTIVE_BASKETS = 3;
-export const UNDOS_PER_ROUND = 1;
-export const HINTS_PER_ROUND = 1;
+export const UNDOS_PER_ROUND = 2;
+export const HINTS_PER_ROUND = 2;
 
 export const VARIANTS_PER_CATEGORY = 6;
 
@@ -100,45 +100,41 @@ type Surface = {
 	weight: number;
 };
 
-/** Physical surfaces in each room backdrop (860 × 500) where clutter rests. */
+/** High-angle floor & furniture zones in each room (720 × 560) for extra pile mounds on top of the full-room carpet. */
 const ROOM_SURFACES: Record<RoomTheme, Surface[]> = {
 	bedroom: [
-		{ cx: 430, cy: 408, rx: 255, ry: 52, weight: 4.5 }, // oval rug
-		{ cx: 430, cy: 294, rx: 122, ry: 34, weight: 2.8 }, // bed duvet
-		{ cx: 145, cy: 388, rx: 86, ry: 44, weight: 2.2 }, // left floor
-		{ cx: 735, cy: 388, rx: 82, ry: 44, weight: 2.2 }, // right floor
-		{ cx: 662, cy: 256, rx: 36, ry: 12, weight: 0.9 }, // nightstand top
-		{ cx: 162, cy: 212, rx: 68, ry: 10, weight: 0.8 } // window sill
+		{ cx: 360, cy: 365, rx: 285, ry: 140, weight: 4 }, // main rug & floor
+		{ cx: 360, cy: 205, rx: 195, ry: 68, weight: 2.5 }, // bed duvet
+		{ cx: 115, cy: 420, rx: 88, ry: 78, weight: 2 }, // front-left floor
+		{ cx: 605, cy: 420, rx: 88, ry: 78, weight: 2 }, // front-right floor
+		{ cx: 120, cy: 210, rx: 72, ry: 55, weight: 1.5 }, // left dresser/floor
+		{ cx: 600, cy: 210, rx: 72, ry: 55, weight: 1.5 } // right nightstand/floor
 	],
 	kitchen: [
-		{ cx: 430, cy: 312, rx: 382, ry: 16, weight: 3.2 }, // butcher block counter
-		{ cx: 168, cy: 410, rx: 128, ry: 44, weight: 2.5 }, // left floor/front
-		{ cx: 430, cy: 418, rx: 136, ry: 44, weight: 2.8 }, // middle floor/front
-		{ cx: 692, cy: 410, rx: 128, ry: 44, weight: 2.5 }, // right floor/front
-		{ cx: 166, cy: 158, rx: 98, ry: 10, weight: 1.0 }, // lower wall shelf
-		{ cx: 435, cy: 186, rx: 74, ry: 10, weight: 0.8 } // window sill
+		{ cx: 360, cy: 330, rx: 155, ry: 88, weight: 3.5 }, // dining table & chairs
+		{ cx: 360, cy: 170, rx: 305, ry: 44, weight: 2.8 }, // wrap-around counters & stove
+		{ cx: 135, cy: 445, rx: 108, ry: 68, weight: 2.5 }, // front-left kitchen floor
+		{ cx: 360, cy: 465, rx: 148, ry: 58, weight: 2.8 }, // front-center floor
+		{ cx: 585, cy: 445, rx: 108, ry: 68, weight: 2.5 } // front-right floor
 	],
 	desk: [
-		{ cx: 430, cy: 378, rx: 325, ry: 60, weight: 5.2 }, // wide oak desk
-		{ cx: 140, cy: 356, rx: 84, ry: 40, weight: 2.2 }, // left desk corner
-		{ cx: 720, cy: 356, rx: 84, ry: 40, weight: 2.2 }, // right desk corner
-		{ cx: 695, cy: 256, rx: 78, ry: 12, weight: 1.0 }, // bookshelf bottom lip
-		{ cx: 695, cy: 180, rx: 72, ry: 10, weight: 0.8 } // middle bookshelf
+		{ cx: 360, cy: 240, rx: 295, ry: 80, weight: 3.8 }, // wide wrap-around oak desk
+		{ cx: 360, cy: 425, rx: 285, ry: 90, weight: 4 }, // study rug & floor
+		{ cx: 120, cy: 360, rx: 86, ry: 98, weight: 2 }, // left corner
+		{ cx: 600, cy: 360, rx: 86, ry: 98, weight: 2 } // right corner
 	],
 	living: [
-		{ cx: 430, cy: 410, rx: 295, ry: 52, weight: 4.8 }, // woven rug
-		{ cx: 430, cy: 274, rx: 182, ry: 32, weight: 3.0 }, // sofa cushions
-		{ cx: 106, cy: 392, rx: 60, ry: 40, weight: 1.8 }, // left floor
-		{ cx: 754, cy: 392, rx: 60, ry: 40, weight: 1.8 }, // right floor
-		{ cx: 112, cy: 298, rx: 46, ry: 14, weight: 0.8 }, // left side table
-		{ cx: 748, cy: 298, rx: 46, ry: 14, weight: 0.8 } // right side table
+		{ cx: 360, cy: 385, rx: 285, ry: 122, weight: 4.5 }, // coffee table & woven rug
+		{ cx: 360, cy: 200, rx: 235, ry: 60, weight: 3 }, // wide sofa cushions
+		{ cx: 112, cy: 325, rx: 80, ry: 102, weight: 2 }, // left side table & floor
+		{ cx: 608, cy: 325, rx: 80, ry: 102, weight: 2 } // right side table & floor
 	],
 	playroom: [
-		{ cx: 468, cy: 406, rx: 275, ry: 56, weight: 4.8 }, // round play rug
-		{ cx: 145, cy: 392, rx: 92, ry: 44, weight: 2.5 }, // left floor
-		{ cx: 756, cy: 394, rx: 70, ry: 42, weight: 2.2 }, // right floor
-		{ cx: 195, cy: 170, rx: 98, ry: 12, weight: 1.1 }, // toy cubby top
-		{ cx: 695, cy: 274, rx: 96, ry: 18, weight: 1.2 } // bench / toy chest top
+		{ cx: 360, cy: 365, rx: 275, ry: 138, weight: 4.5 }, // giant round play mat
+		{ cx: 162, cy: 192, rx: 122, ry: 58, weight: 2.2 }, // toy cubby zone
+		{ cx: 558, cy: 192, rx: 122, ry: 58, weight: 2.2 }, // craft table & toy chest
+		{ cx: 118, cy: 455, rx: 88, ry: 62, weight: 1.8 }, // front-left floor
+		{ cx: 602, cy: 455, rx: 88, ry: 62, weight: 1.8 } // front-right floor
 	]
 };
 
@@ -149,6 +145,7 @@ export type RoomItem = {
 	x: number;
 	y: number;
 	r: number;
+	scale: number;
 	rot: number;
 	z: number;
 	picked: boolean;
@@ -209,14 +206,14 @@ export type LevelShape = {
 	clusters: number;
 };
 
-/** Full, lived-in ramp: Room 1 starts at 42 items (14 baskets) across 6 categories and climbs to 108 items. */
+/** Wall-to-wall clutter ramp: Room 1 starts at 140 items (28 baskets × 5) and climbs to 180 items. */
 export function levelShape(level: number): LevelShape {
 	const lv = Math.max(1, Math.floor(level));
 	const theme = THEMES[(lv - 1) % THEMES.length];
-	const categoryCount = Math.min(ALL_CATEGORIES.length, 6 + (lv - 1));
-	const basketsTotal = Math.min(36, 14 + (lv - 1) * 3);
-	const clusters = Math.min(18, 10 + Math.floor((lv - 1) * 1.5));
-	return { theme, categoryCount, basketsTotal, perBasket: 3, clusters };
+	const categoryCount = Math.min(ALL_CATEGORIES.length, 9 + (lv - 1));
+	const basketsTotal = Math.min(36, 28 + (lv - 1) * 2);
+	const clusters = Math.min(20, 14 + (lv - 1));
+	return { theme, categoryCount, basketsTotal, perBasket: 5, clusters };
 }
 
 /** Whether two items overlap enough for the upper one to block the lower one. */
@@ -224,7 +221,7 @@ export function itemsOverlap(a: RoomItem, b: RoomItem): boolean {
 	const dx = a.x - b.x;
 	const dy = a.y - b.y;
 	const dist = Math.hypot(dx, dy);
-	return dist < (a.r + b.r) * 0.54;
+	return dist < (a.r + b.r) * 0.46;
 }
 
 /** IDs of all unpicked items that are currently blocked by a higher unpicked item. */
@@ -302,10 +299,11 @@ export function levelFor(level: number): GameState {
 	}
 
 	// Build item pool matching exact basket quotas, cycling through shuffled unique variants per category.
+	const allVariants = Array.from({ length: VARIANTS_PER_CATEGORY }, (_v, i) => i as ItemVariant);
 	const variantOrder = new Map<Category, ItemVariant[]>();
 	const variantCursor = new Map<Category, number>();
 	for (const cat of chosenCategories) {
-		variantOrder.set(cat, shuffle([0, 1, 2, 3, 4, 5] as ItemVariant[], rand));
+		variantOrder.set(cat, shuffle(allVariants, rand));
 		variantCursor.set(cat, 0);
 	}
 	const rawItems: { category: Category; variant: ItemVariant }[] = [];
@@ -319,18 +317,42 @@ export function levelFor(level: number): GameState {
 	}
 	const shuffledItems = shuffle(rawItems, rand);
 
-	// Seed well-spaced pile centers on real physical surfaces so nothing floats on walls or forms giant towers.
+	// Layer 1: dense jittered full-room carpet (13 cols × 8 rows = 104 slots) so no bare floor shows.
+	const MIN_X = 28;
+	const MAX_X = ROOM_W - 28;
+	const MIN_Y = 114;
+	const MAX_Y = ROOM_H - 26;
+	const cols = 13;
+	const rows = 8;
+	const stepX = (MAX_X - MIN_X) / (cols - 1);
+	const stepY = (MAX_Y - MIN_Y) / (rows - 1);
+
+	const carpetSlots: { x: number; y: number }[] = [];
+	for (let row = 0; row < rows; row++) {
+		for (let col = 0; col < cols; col++) {
+			const stagger = row % 2 === 1 ? stepX * 0.24 : -stepX * 0.14;
+			const jx = (rand() - 0.5) * stepX * 0.44;
+			const jy = (rand() - 0.5) * stepY * 0.44;
+			carpetSlots.push({
+				x: Math.round(Math.max(MIN_X, Math.min(MAX_X, MIN_X + col * stepX + stagger + jx))),
+				y: Math.round(Math.max(MIN_Y, Math.min(MAX_Y, MIN_Y + row * stepY + jy)))
+			});
+		}
+	}
+	const shuffledCarpet = shuffle(carpetSlots, rand);
+
+	// Layer 2+: extra overlapping mounds anchored to room furniture/floor surfaces for digging depth.
 	const surfaces = ROOM_SURFACES[shape.theme];
 	const clusterCenters: { x: number; y: number; spreadX: number; spreadY: number }[] = [];
 	for (let c = 0; c < shape.clusters; c++) {
 		let best: { x: number; y: number; spreadX: number; spreadY: number } | null = null;
 		let bestMinDist = -1;
-		for (let attempt = 0; attempt < 24; attempt++) {
+		for (let attempt = 0; attempt < 20; attempt++) {
 			const s = pickSurface(surfaces, rand);
 			const a = rand() * Math.PI * 2;
 			const dist = Math.sqrt(rand());
-			const cx = s.cx + Math.cos(a) * s.rx * dist * 0.9;
-			const cy = s.cy + Math.sin(a) * s.ry * dist * 0.85;
+			const cx = s.cx + Math.cos(a) * s.rx * dist * 0.92;
+			const cy = s.cy + Math.sin(a) * s.ry * dist * 0.88;
 			const minDist =
 				clusterCenters.length === 0
 					? 999
@@ -340,28 +362,36 @@ export function levelFor(level: number): GameState {
 				best = {
 					x: cx,
 					y: cy,
-					spreadX: Math.min(76, Math.max(42, s.rx * 0.48)),
-					spreadY: Math.min(40, Math.max(18, s.ry * 0.78))
+					spreadX: Math.min(68, Math.max(40, s.rx * 0.4)),
+					spreadY: Math.min(52, Math.max(30, s.ry * 0.48))
 				};
 			}
-			if (minDist >= 82) break;
+			if (minDist >= 80) break;
 		}
 		clusterCenters.push(best!);
 	}
 
-	// Place items in rich, readable, slightly overlapping piles around those surface anchors.
 	const items: RoomItem[] = shuffledItems.map((entry, idx) => {
-		const center = clusterCenters[idx % clusterCenters.length];
-		const angle = rand() * Math.PI * 2;
-		const mag = (idx < shape.clusters ? 0.32 : 0.95) * Math.sqrt(rand());
-		const r = 28;
-		const x = Math.round(
-			Math.max(42, Math.min(ROOM_W - 42, center.x + Math.cos(angle) * center.spreadX * mag))
-		);
-		const y = Math.round(
-			Math.max(138, Math.min(ROOM_H - 42, center.y + Math.sin(angle) * center.spreadY * mag))
-		);
-		const rot = Math.round((rand() - 0.5) * 56);
+		let x: number;
+		let y: number;
+		if (idx < shuffledCarpet.length) {
+			x = shuffledCarpet[idx].x;
+			y = shuffledCarpet[idx].y;
+		} else {
+			const moundIdx = idx - shuffledCarpet.length;
+			const center = clusterCenters[moundIdx % clusterCenters.length];
+			const angle = rand() * Math.PI * 2;
+			const mag = Math.sqrt(rand());
+			x = Math.round(
+				Math.max(MIN_X, Math.min(MAX_X, center.x + Math.cos(angle) * center.spreadX * mag))
+			);
+			y = Math.round(
+				Math.max(MIN_Y, Math.min(MAX_Y, center.y + Math.sin(angle) * center.spreadY * mag))
+			);
+		}
+		const scale = Number((1.06 + rand() * 0.24).toFixed(2));
+		const r = Math.round(30 * scale);
+		const rot = Math.round((rand() - 0.5) * 66);
 		return {
 			id: idx + 1,
 			category: entry.category,
@@ -369,6 +399,7 @@ export function levelFor(level: number): GameState {
 			x,
 			y,
 			r,
+			scale,
 			rot,
 			z: idx + 1,
 			picked: false

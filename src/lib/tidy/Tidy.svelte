@@ -157,7 +157,6 @@
 			: []
 	);
 	const prog = $derived(game ? progress(game) : { cleared: 0, total: 0 });
-	const activeCats = $derived(game ? new Set(game.baskets.map((b) => b.category)) : new Set());
 
 	function centerPan() {
 		if (!panEl) return;
@@ -487,10 +486,11 @@
 					<div class="basket-info">
 						<span class="basket-label">{meta.label}</span>
 						<div class="basket-meter">
-							<div class="basket-dots" aria-hidden="true">
-								{#each Array.from({ length: basket.need }, (_v, i) => i) as i (i)}
-									<span class="dot" class:filled={i < basket.got}></span>
-								{/each}
+							<div class="basket-bar" aria-hidden="true">
+								<span
+									class="basket-bar-fill"
+									style:width={`${Math.min(100, (basket.got / basket.need) * 100)}%`}
+								></span>
 							</div>
 							<span class="basket-count">{basket.got}/{basket.need}</span>
 						</div>
@@ -528,15 +528,13 @@
 						{@const isBlocked = depth > 0}
 						{@const isHint = game.hintItemId === item.id}
 						{@const isWiggle = wiggleId === item.id}
-						{@const isMatch = activeCats.has(item.category)}
-						{@const depthScale =
-							depth === 0 ? (isMatch ? 1.04 : 1) : depth === 1 ? 0.94 : depth === 2 ? 0.9 : 0.86}
+						{@const depthScale = depth === 0 ? 1 : depth === 1 ? 0.96 : depth === 2 ? 0.93 : 0.9}
 						{#if isHint}
 							<circle
 								class="hint-ring"
 								cx="0"
 								cy="0"
-								r="40"
+								r="44"
 								transform={`translate(${item.x}, ${item.y})`}
 							/>
 						{/if}
@@ -548,7 +546,6 @@
 							class:exposed={!isBlocked}
 							class:hint={isHint}
 							class:wiggle={isWiggle}
-							class:matching={!isBlocked && isMatch}
 							transform={`translate(${item.x}, ${item.y})`}
 							role="button"
 							tabindex="0"
@@ -564,25 +561,15 @@
 						>
 							<!-- Soft grounding shadow -->
 							<ellipse
-								cx="0"
-								cy={isBlocked ? 17 : 21}
-								rx={isBlocked ? 21 : 25}
-								ry={isBlocked ? 8 : 10}
+								cx="2"
+								cy={isBlocked ? 17 : 20}
+								rx={isBlocked ? 22 : 26}
+								ry={isBlocked ? 9 : 11}
 								fill="#3b2618"
-								opacity={isBlocked ? 0.18 : 0.28}
+								opacity={isBlocked ? 0.2 : 0.3}
 							/>
-							{#if !isBlocked && isMatch}
-								<circle
-									class="match-halo"
-									cx="0"
-									cy="0"
-									r="29"
-									fill="none"
-									stroke={CATEGORIES[item.category].colour}
-								/>
-							{/if}
 							<g class="item-art">
-								<g transform={`scale(${depthScale}) rotate(${item.rot})`}>
+								<g transform={`scale(${(item.scale * depthScale).toFixed(3)}) rotate(${item.rot})`}>
 									<ItemArt category={item.category} variant={item.variant} />
 								</g>
 							</g>
@@ -936,23 +923,19 @@
 		color: var(--dark);
 		opacity: 0.85;
 	}
-	.basket-dots {
-		display: flex;
-		gap: 3px;
-	}
-	.dot {
-		width: 7px;
+	.basket-bar {
+		flex: 1;
 		height: 7px;
 		border-radius: 999px;
 		background: #fff;
 		border: 1.5px solid var(--accent);
-		transition:
-			background 0.15s ease,
-			transform 0.2s ease;
+		overflow: hidden;
 	}
-	.dot.filled {
+	.basket-bar-fill {
+		display: block;
+		height: 100%;
 		background: var(--accent);
-		transform: scale(1.18);
+		transition: width 0.2s ease;
 	}
 	.queue-badge {
 		display: flex;
@@ -1010,16 +993,13 @@
 			opacity 0.2s ease;
 	}
 	.room-item.blocked {
-		filter: brightness(0.9) saturate(0.8);
-		opacity: 0.9;
+		filter: brightness(0.92) saturate(0.86);
 	}
 	.room-item.deep {
-		filter: brightness(0.84) saturate(0.72);
-		opacity: 0.86;
+		filter: brightness(0.85) saturate(0.76);
 	}
 	.room-item.deepest {
-		filter: brightness(0.74) saturate(0.6);
-		opacity: 0.78;
+		filter: brightness(0.78) saturate(0.68);
 	}
 	.room-item .item-art {
 		transition: transform 0.18s cubic-bezier(0.22, 1.3, 0.36, 1);
@@ -1029,13 +1009,6 @@
 	}
 	.room-item.wiggle .item-art {
 		animation: wiggle 0.34s ease;
-	}
-	.match-halo {
-		opacity: 0.55;
-		stroke-width: 2.5;
-		stroke-dasharray: 6 5;
-		pointer-events: none;
-		animation: haloPulse 2s ease-in-out infinite;
 	}
 	.hint-ring {
 		fill: rgba(255, 214, 66, 0.36);
@@ -1107,10 +1080,10 @@
 		animation: sparkOut 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 	}
 
-	/* 5-slot tray */
+	/* 7-slot tray */
 	.tray {
-		margin: 8px 12px 6px;
-		padding: 8px 10px;
+		margin: 8px 10px 6px;
+		padding: 7px 8px;
 		background: #d8b590;
 		border: 3px solid #6b4423;
 		border-radius: 18px;
@@ -1122,20 +1095,20 @@
 	}
 	.tray-slots {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 8px;
+		grid-template-columns: repeat(7, 1fr);
+		gap: 5px;
 	}
 	.tray-slot {
 		aspect-ratio: 1;
-		max-height: 54px;
+		max-height: 46px;
 		width: 100%;
 		margin: 0 auto;
 		background: #be946b;
 		border: 2px inset #8f653e;
-		border-radius: 12px;
+		border-radius: 10px;
 		display: grid;
 		place-items: center;
-		padding: 4px;
+		padding: 3px;
 	}
 	.tray-slot.filled {
 		background: #fffaf4;
@@ -1280,15 +1253,6 @@
 		}
 		50% {
 			opacity: 0.35;
-		}
-	}
-	@keyframes haloPulse {
-		0%,
-		100% {
-			opacity: 0.45;
-		}
-		50% {
-			opacity: 0.24;
 		}
 	}
 	@keyframes basketSlideIn {
