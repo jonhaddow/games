@@ -18,12 +18,12 @@ describe('recordPlay', () => {
 
 		await recordPlay(db, 'stack', day1);
 		await recordPlay(db, 'stack', day1);
-		await recordPlay(db, 'crops', day1);
+		await recordPlay(db, 'pipes', day1);
 		await recordPlay(db, 'stack', day2);
 
 		const rows = await db.select().from(play).orderBy(asc(play.game), asc(play.day));
 		expect(rows).toEqual([
-			{ game: 'crops', day: '2026-07-10', count: 1 },
+			{ game: 'pipes', day: '2026-07-10', count: 1 },
 			{ game: 'stack', day: '2026-07-10', count: 2 },
 			{ game: 'stack', day: '2026-07-11', count: 1 }
 		]);

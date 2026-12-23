@@ -19,8 +19,7 @@
 	 * screen and no zoom while playing. Everything else is the Games app.
 	 */
 	const APPS: Record<string, { title: string; theme: string }> = {
-		'/squid': { title: 'Squid Spells', theme: '#071a3d' },
-		'/crops': { title: 'Crops', theme: '#2f7a2c' }
+		'/squid': { title: 'Squid Spells', theme: '#071a3d' }
 	};
 	const app = $derived(page.route.id ? APPS[page.route.id] : undefined);
 </script>
