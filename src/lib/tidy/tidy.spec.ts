@@ -23,9 +23,9 @@ describe('levelFor', () => {
 		const a = levelFor(1);
 		const b = levelFor(1);
 		expect(a).toEqual(b);
-		expect(ALL_CATEGORIES.length).toBe(14);
-		expect(VARIANTS_PER_CATEGORY).toBe(6);
-		expect(TOTAL_UNIQUE_ITEMS).toBe(84);
+		expect(ALL_CATEGORIES.length).toBe(12);
+		expect(VARIANTS_PER_CATEGORY).toBe(4);
+		expect(TOTAL_UNIQUE_ITEMS).toBe(48);
 		expect(a.items.length).toBe(140);
 		expect(a.baskets.length).toBe(ACTIVE_BASKETS);
 		expect(a.undosLeft).toBe(UNDOS_PER_ROUND);
@@ -45,9 +45,9 @@ describe('levelFor', () => {
 	it('uses distinct item variants across each category in fuller rooms', () => {
 		const s = levelFor(1);
 		const uniqueSprites = new Set(s.items.map((i) => `${i.category}:${i.variant}`));
-		expect(uniqueSprites.size).toBeGreaterThanOrEqual(48);
+		expect(uniqueSprites.size).toBeGreaterThanOrEqual(32);
 
-		const deep = levelFor(9);
+		const deep = levelFor(5);
 		const deepCats = new Set(deep.items.map((i) => i.category));
 		expect(deepCats.size).toBe(ALL_CATEGORIES.length);
 		const deepSprites = new Set(deep.items.map((i) => `${i.category}:${i.variant}`));

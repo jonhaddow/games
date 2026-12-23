@@ -19,6 +19,15 @@ test('play tidy room, pan horizontally, use single hint and undo', async ({ page
 	}));
 	expect(dims.scrollWidth).toBeGreaterThan(dims.clientWidth);
 
+	// Tapping a basket opens a preview of all items in that category.
+	await page.locator('.basket').first().click();
+	const peek = page.locator('.basket-peek');
+	await expect(peek).toBeVisible();
+	await expect(peek.locator('.peek-item')).toHaveCount(4);
+	await page.screenshot({ path: 'test-results/tidy-peek.png' });
+	await page.getByRole('button', { name: 'Close category preview' }).click();
+	await expect(peek).toHaveCount(0);
+
 	// Hint highlights an item and decrements remaining hints.
 	const hintBtn = page.getByRole('button', { name: /Hint/ });
 	await expect(hintBtn).toBeEnabled();
