@@ -4,7 +4,7 @@ import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlit
 
 /**
  * A player: a name and colour picked on one device, no sign-in. The id is a
- * random token in a cookie shared by every *.app.haddow.me game.
+ * random token in a host-only HttpOnly cookie (`games-profile`).
  */
 export const profile = sqliteTable('games_profile', {
 	id: text('id').primaryKey(),

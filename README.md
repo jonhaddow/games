@@ -15,6 +15,7 @@ The games:
 - **Robot Path:** plan the robot's moves with arrows, then press Go. It rolls until it bumps into something; collect every gem in as few moves as you can for three stars.
 - **Garden Defence:** tower defence with goofy zombies shuffling down a garden path towards the house. Before each wave, spend your coins on plants: pea pods, melons, frost mint, sprinklers and sunflowers beside the path, pumpkin walls and mud on it. Upgrade or sell them between waves, and see off as many waves as you can.
 - **Uncoil:** Rush Hour with snakes. Slide the colourful snakes along their own lines to clear a path for the golden snake to reach the burrow on the right edge. Levels grow from 5×5 to 6×6 with deeper pars; the board counts levels done.
+- **Tidy Room:** sort cluttered piles of items into matching baskets before the tray fills up, with hints and undos. The board counts rooms tidied.
 
 ## Tech stack
 
