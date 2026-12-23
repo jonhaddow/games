@@ -108,7 +108,6 @@ describe('Fruit Drop engine', () => {
 
 	it('ends the game when a settled fruit stays above the danger line', () => {
 		const w = createWorld(fixedRng(0));
-		const r = FRUITS[6].radius;
 		// Fill vertically so the top fruit rests above DANGER_Y
 		w.bodies.push(
 			{
@@ -141,6 +140,5 @@ describe('Fruit Drop engine', () => {
 		const steps = Math.ceil((OVERFLOW_LIMIT + 0.5) * 60);
 		for (let i = 0; i < steps && !w.over; i++) stepWorld(w, 1 / 60);
 		expect(w.over).toBe(true);
-		expect(r).toBeGreaterThan(0);
 	});
 });

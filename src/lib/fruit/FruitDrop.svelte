@@ -207,6 +207,7 @@
 		world = createWorld();
 		particles = [];
 		popups = [];
+		dragging = false;
 		score = 0;
 		nextTier = world.nextTier;
 		maxTier = world.maxTierReached;
@@ -218,6 +219,7 @@
 
 	function finishGame() {
 		phase = 'over';
+		dragging = false;
 		playOver();
 		if (score > best) {
 			best = score;
@@ -478,18 +480,16 @@
 		min-height: 0;
 		width: 100%;
 		max-width: 420px;
+		container-type: size;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 
 	.jar-canvas {
-		max-width: 100%;
-		max-height: 100%;
-		width: 100%;
+		width: min(100cqw, calc(100cqh * 388 / 560));
 		height: auto;
 		aspect-ratio: 388 / 560;
-		object-fit: contain;
 		touch-action: none;
 		cursor: pointer;
 		display: block;

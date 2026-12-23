@@ -242,6 +242,7 @@ export function dropFruit(world: World, rng: () => number = Math.random): Body |
 		pop: 0
 	};
 	world.bodies.push(body);
+	if (tier > world.maxTierReached) world.maxTierReached = tier;
 	world.currentTier = world.nextTier;
 	world.nextTier = pickSpawnTier(rng);
 	world.aimX = clampAimX(world.aimX, world.currentTier);
@@ -259,6 +260,8 @@ export function stepWorld(world: World, rawDt: number): StepEvents {
 	world.cooldown = Math.max(0, world.cooldown - dt);
 
 	const subDt = dt / SUBSTEPS;
+	const linDamp = Math.pow(LINEAR_DAMPING, subDt * 300);
+	const angDamp = Math.pow(ANGULAR_DAMPING, subDt * 300);
 
 	for (let s = 0; s < SUBSTEPS; s++) {
 		const bodies = world.bodies;
@@ -266,9 +269,9 @@ export function stepWorld(world: World, rawDt: number): StepEvents {
 		// 1. Integrate forces & decay pop animation
 		for (const b of bodies) {
 			b.vy += GRAVITY * subDt;
-			b.vx *= LINEAR_DAMPING;
-			b.vy *= LINEAR_DAMPING;
-			b.va *= ANGULAR_DAMPING;
+			b.vx *= linDamp;
+			b.vy *= linDamp;
+			b.va *= angDamp;
 			b.x += b.vx * subDt;
 			b.y += b.vy * subDt;
 			b.angle += b.va * subDt;
@@ -366,8 +369,8 @@ export function stepWorld(world: World, rawDt: number): StepEvents {
 						a.vy -= jt * ty * invMa;
 						b.vx += jt * tx * invMb;
 						b.vy += jt * ty * invMb;
-						a.va -= (jt / ra) * 0.015;
-						b.va += (jt / rb) * 0.015;
+						a.va -= (jt * invMa) / ra;
+						b.va += (jt * invMb) / rb;
 					}
 				}
 			}
