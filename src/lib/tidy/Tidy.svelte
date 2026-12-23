@@ -85,8 +85,9 @@
 	let flyers = $state<Flyer[]>([]);
 	let sparks = $state<Spark[]>([]);
 	let panEl = $state<HTMLDivElement | null>(null);
-	let basketEls: (HTMLDivElement | null)[] = [];
+	let basketEls: (HTMLButtonElement | null)[] = [];
 	let trayEls: (HTMLDivElement | null)[] = [];
+	let inspectCat = $state<Category | null>(null);
 
 	let fxUid = 1;
 
@@ -174,6 +175,7 @@
 		trayPopIdx = null;
 		flyers = [];
 		sparks = [];
+		inspectCat = null;
 		requestAnimationFrame(() => centerPan());
 	}
 
@@ -243,6 +245,7 @@
 
 	function handleTapItem(itemId: number, e?: Event) {
 		if (dragMoved || !game || phase !== 'playing') return;
+		inspectCat = null;
 		const item = game.items.find((i) => i.id === itemId);
 		if (!item) return;
 
@@ -328,6 +331,7 @@
 	function handleUndo() {
 		if (!game) return;
 		if (useUndo(game)) {
+			inspectCat = null;
 			streak = 0;
 			playUndo();
 			if (phase === 'lost') phase = 'playing';
@@ -338,6 +342,7 @@
 		if (!game || phase !== 'playing') return;
 		const id = useHint(game);
 		if (id !== null) {
+			inspectCat = null;
 			playHint();
 			scrollToItem(id);
 		}
@@ -387,22 +392,22 @@
 							stroke-width="3"
 						/>
 						<g transform="translate(34, 74) rotate(-18) scale(0.82)">
-							<ItemArt category="shoe" variant={0} />
+							<ItemArt category="shoes" variant={0} />
 						</g>
 						<g transform="translate(72, 54) rotate(10) scale(0.84)">
-							<ItemArt category="sock" variant={0} />
+							<ItemArt category="clothes" variant={1} />
 						</g>
-						<g transform="translate(110, 32) rotate(-6) scale(0.7)">
+						<g transform="translate(110, 32) rotate(-6) scale(0.74)">
 							<ItemArt category="music" variant={0} />
 						</g>
 						<g transform="translate(110, 78) rotate(2) scale(0.88)">
-							<ItemArt category="mug" variant={5} />
+							<ItemArt category="drinks" variant={0} />
 						</g>
 						<g transform="translate(150, 52) rotate(14) scale(0.84)">
 							<ItemArt category="tech" variant={0} />
 						</g>
 						<g transform="translate(186, 74) rotate(-10) scale(0.84)">
-							<ItemArt category="plant" variant={5} />
+							<ItemArt category="plants" variant={2} />
 						</g>
 					</svg>
 				</div>
@@ -469,17 +474,23 @@
 			</button>
 		</header>
 
-		<!-- Active baskets -->
+		<!-- Active baskets (tap a basket to see all items in that category) -->
 		<section class="baskets" aria-label="Active baskets">
 			{#each game.baskets as basket, slotIdx (basket.id)}
 				{@const meta = CATEGORIES[basket.category]}
-				<div
+				{@const active = inspectCat === basket.category}
+				<button
+					type="button"
 					class="basket basket-enter"
 					class:pop={popBasketSlots.includes(slotIdx)}
+					class:inspecting={active}
 					bind:this={basketEls[slotIdx]}
 					style:--accent={meta.colour}
 					style:--tint={meta.tint}
 					style:--dark={meta.dark}
+					aria-expanded={active}
+					aria-label={`${meta.label}, ${basket.got} of ${basket.need} — tap to see items`}
+					onclick={() => (inspectCat = active ? null : basket.category)}
 				>
 					<div class="basket-icon">
 						<svg viewBox="-30 -30 60 60" aria-hidden="true">
@@ -498,7 +509,7 @@
 							<span class="basket-count">{basket.got}/{basket.need}</span>
 						</div>
 					</div>
-				</div>
+				</button>
 			{/each}
 			{#if game.queue.length > 0}
 				<div class="queue-badge" title="More baskets waiting">
@@ -509,6 +520,40 @@
 
 		<!-- Panoramic pannable room -->
 		<section class="room-shell">
+			{#if inspectCat}
+				{@const meta = CATEGORIES[inspectCat]}
+				<div
+					class="basket-peek"
+					role="region"
+					aria-label={`${meta.label} items`}
+					style:--accent={meta.colour}
+					style:--tint={meta.tint}
+					style:--dark={meta.dark}
+				>
+					<div class="peek-head">
+						<span>{meta.label}</span>
+						<button
+							type="button"
+							class="peek-close"
+							aria-label="Close category preview"
+							onclick={() => (inspectCat = null)}
+						>
+							×
+						</button>
+					</div>
+					<div class="peek-items">
+						{#each [0, 1, 2, 3] as v (v)}
+							{@const variant = v as ItemVariant}
+							<div class="peek-item">
+								<svg viewBox="-30 -30 60 60" aria-hidden="true">
+									<ItemArt category={inspectCat} {variant} />
+								</svg>
+								<span>{meta.items[variant]}</span>
+							</div>
+						{/each}
+					</div>
+				</div>
+			{/if}
 			<div
 				class="room-pan"
 				bind:this={panEl}
@@ -552,7 +597,7 @@
 							transform={`translate(${item.x}, ${item.y})`}
 							role="button"
 							tabindex="0"
-							aria-label={`${CATEGORIES[item.category].label}${isBlocked ? ' (blocked)' : ''}`}
+							aria-label={`${CATEGORIES[item.category].items[item.variant]} (${CATEGORIES[item.category].label})${isBlocked ? ' (blocked)' : ''}`}
 							data-item-id={item.id}
 							onclick={(e) => handleTapItem(item.id, e)}
 							onkeydown={(e) => {
@@ -604,7 +649,10 @@
 						bind:this={trayEls[idx]}
 					>
 						{#if item}
-							<svg viewBox="-30 -30 60 60" aria-hidden="true">
+							<svg
+								viewBox="-30 -30 60 60"
+								aria-label={`${CATEGORIES[item.category].items[item.variant]} (${CATEGORIES[item.category].label})`}
+							>
 								<ItemArt category={item.category} variant={item.variant} />
 							</svg>
 						{/if}
@@ -888,6 +936,75 @@
 		border: 2.5px solid var(--accent);
 		border-radius: 14px;
 		box-shadow: 0 3px 0 rgba(74, 46, 26, 0.14);
+		cursor: pointer;
+		text-align: left;
+		font: inherit;
+	}
+	.basket.inspecting {
+		box-shadow:
+			0 0 0 2.5px #fffaf4,
+			0 0 0 5px var(--accent);
+	}
+	.basket-peek {
+		position: absolute;
+		top: 8px;
+		left: 8px;
+		right: 8px;
+		z-index: 8;
+		background: #fffaf4;
+		border: 2.5px solid var(--accent);
+		border-radius: 16px;
+		padding: 8px 10px 10px;
+		box-shadow: 0 8px 20px rgba(58, 38, 24, 0.22);
+		animation: basketSlideIn 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
+	}
+	.peek-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 6px;
+		font-size: 13px;
+		font-weight: 800;
+		color: var(--dark);
+	}
+	.peek-close {
+		width: 24px;
+		height: 24px;
+		border: none;
+		border-radius: 999px;
+		background: var(--tint);
+		color: var(--dark);
+		font-size: 16px;
+		font-weight: 800;
+		line-height: 1;
+		cursor: pointer;
+		display: grid;
+		place-items: center;
+	}
+	.peek-items {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 6px;
+	}
+	.peek-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3px;
+		padding: 6px 4px;
+		background: var(--tint);
+		border-radius: 11px;
+	}
+	.peek-item svg {
+		width: 40px;
+		height: 40px;
+	}
+	.peek-item span {
+		font-size: 10.5px;
+		font-weight: 700;
+		color: var(--dark);
+		text-align: center;
+		line-height: 1.1;
 	}
 	.basket-enter {
 		animation: basketSlideIn 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);

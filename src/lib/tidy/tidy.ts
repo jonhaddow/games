@@ -7,25 +7,23 @@ export const ACTIVE_BASKETS = 3;
 export const UNDOS_PER_ROUND = 2;
 export const HINTS_PER_ROUND = 2;
 
-export const VARIANTS_PER_CATEGORY = 6;
+export const VARIANTS_PER_CATEGORY = 4;
 
-export type ItemVariant = 0 | 1 | 2 | 3 | 4 | 5;
+export type ItemVariant = 0 | 1 | 2 | 3;
 
 export type Category =
-	| 'sock'
-	| 'mug'
-	| 'book'
-	| 'toy'
-	| 'snack'
-	| 'plant'
-	| 'shirt'
-	| 'brush'
-	| 'shoe'
-	| 'craft'
+	| 'clothes'
+	| 'shoes'
+	| 'food'
+	| 'drinks'
+	| 'books'
+	| 'toys'
+	| 'plants'
 	| 'tech'
-	| 'dish'
 	| 'music'
-	| 'cozy';
+	| 'art'
+	| 'sports'
+	| 'bathroom';
 
 export type RoomTheme = 'bedroom' | 'kitchen' | 'desk' | 'living' | 'playroom';
 
@@ -35,51 +33,132 @@ export type CategoryMeta = {
 	colour: string;
 	tint: string;
 	dark: string;
+	items: readonly [string, string, string, string];
 };
 
 export const CATEGORIES: Record<Category, CategoryMeta> = {
-	sock: { key: 'sock', label: 'Socks', colour: '#ef6c7b', tint: '#ffe3e7', dark: '#9e3342' },
-	mug: { key: 'mug', label: 'Mugs', colour: '#26a69a', tint: '#dcf6f3', dark: '#18635e' },
-	book: { key: 'book', label: 'Books', colour: '#4e6bc9', tint: '#e4eaff', dark: '#2c3f7a' },
-	toy: { key: 'toy', label: 'Toys', colour: '#eab32e', tint: '#fff5d4', dark: '#8c6409' },
-	snack: { key: 'snack', label: 'Snacks', colour: '#f08024', tint: '#ffebd9', dark: '#944411' },
-	plant: { key: 'plant', label: 'Plants', colour: '#3fa352', tint: '#e1f5e3', dark: '#26612d' },
-	shirt: { key: 'shirt', label: 'Clothes', colour: '#2e9bd6', tint: '#dff2fc', dark: '#1b5f85' },
-	brush: { key: 'brush', label: 'Care', colour: '#9b62d6', tint: '#f1e7fc', dark: '#5b318f' },
-	shoe: { key: 'shoe', label: 'Shoes', colour: '#9e603b', tint: '#f7e6da', dark: '#663a1f' },
-	craft: { key: 'craft', label: 'Crafts', colour: '#df4e9a', tint: '#fde4f0', dark: '#8c2257' },
-	tech: { key: 'tech', label: 'Tech', colour: '#4b6378', tint: '#e3edf5', dark: '#273847' },
-	dish: { key: 'dish', label: 'Dishes', colour: '#cf3f3f', tint: '#fde5e4', dark: '#822323' },
-	music: { key: 'music', label: 'Music', colour: '#76942a', tint: '#eff4dc', dark: '#465915' },
-	cozy: { key: 'cozy', label: 'Cozy', colour: '#b36a88', tint: '#f7e8ef', dark: '#6e3a50' }
+	clothes: {
+		key: 'clothes',
+		label: 'Clothes',
+		colour: '#2e9bd6',
+		tint: '#dff2fc',
+		dark: '#1b5f85',
+		items: ['T-shirt', 'Sock', 'Jeans', 'Dress']
+	},
+	shoes: {
+		key: 'shoes',
+		label: 'Shoes',
+		colour: '#9e603b',
+		tint: '#f7e6da',
+		dark: '#663a1f',
+		items: ['Sneaker', 'Rain boot', 'Flip-flop', 'Roller skate']
+	},
+	food: {
+		key: 'food',
+		label: 'Food',
+		colour: '#f08024',
+		tint: '#ffebd9',
+		dark: '#944411',
+		items: ['Apple', 'Banana', 'Donut', 'Pizza']
+	},
+	drinks: {
+		key: 'drinks',
+		label: 'Drinks',
+		colour: '#26a69a',
+		tint: '#dcf6f3',
+		dark: '#18635e',
+		items: ['Mug', 'Coffee cup', 'Water bottle', 'Juice box']
+	},
+	books: {
+		key: 'books',
+		label: 'Books',
+		colour: '#4e6bc9',
+		tint: '#e4eaff',
+		dark: '#2c3f7a',
+		items: ['Hardcover', 'Open book', 'Notebook', 'Book stack']
+	},
+	toys: {
+		key: 'toys',
+		label: 'Toys',
+		colour: '#eab32e',
+		tint: '#fff5d4',
+		dark: '#8c6409',
+		items: ['Rubber duck', 'Teddy bear', 'Toy car', 'Rocket']
+	},
+	plants: {
+		key: 'plants',
+		label: 'Plants',
+		colour: '#3fa352',
+		tint: '#e1f5e3',
+		dark: '#26612d',
+		items: ['Fern', 'Cactus', 'Sunflower', 'Tulip']
+	},
+	tech: {
+		key: 'tech',
+		label: 'Tech',
+		colour: '#4b6378',
+		tint: '#e3edf5',
+		dark: '#273847',
+		items: ['Controller', 'Camera', 'Phone', 'Laptop']
+	},
+	music: {
+		key: 'music',
+		label: 'Music',
+		colour: '#76942a',
+		tint: '#eff4dc',
+		dark: '#465915',
+		items: ['Guitar', 'Record', 'Drum', 'Keyboard']
+	},
+	art: {
+		key: 'art',
+		label: 'Art',
+		colour: '#df4e9a',
+		tint: '#fde4f0',
+		dark: '#8c2257',
+		items: ['Palette', 'Scissors', 'Pencil', 'Brush']
+	},
+	sports: {
+		key: 'sports',
+		label: 'Sports',
+		colour: '#cf3f3f',
+		tint: '#fde5e4',
+		dark: '#822323',
+		items: ['Football', 'Basketball', 'Racket', 'Bat & ball']
+	},
+	bathroom: {
+		key: 'bathroom',
+		label: 'Bathroom',
+		colour: '#9b62d6',
+		tint: '#f1e7fc',
+		dark: '#5b318f',
+		items: ['Toothbrush', 'Comb', 'Soap', 'Toilet roll']
+	}
 };
 
 export const ALL_CATEGORIES: Category[] = [
-	'sock',
-	'mug',
-	'book',
-	'toy',
-	'snack',
-	'plant',
-	'shirt',
-	'brush',
-	'shoe',
-	'craft',
+	'clothes',
+	'shoes',
+	'food',
+	'drinks',
+	'books',
+	'toys',
+	'plants',
 	'tech',
-	'dish',
 	'music',
-	'cozy'
+	'art',
+	'sports',
+	'bathroom'
 ];
 
 export const TOTAL_UNIQUE_ITEMS = ALL_CATEGORIES.length * VARIANTS_PER_CATEGORY;
 
 /** Categories that naturally belong in each room, blended with surprise clutter. */
 const THEME_CATEGORIES: Record<RoomTheme, Category[]> = {
-	bedroom: ['sock', 'shirt', 'cozy', 'book', 'brush', 'shoe'],
-	kitchen: ['dish', 'mug', 'snack', 'plant', 'cozy', 'craft'],
-	desk: ['book', 'tech', 'craft', 'mug', 'plant', 'music'],
-	living: ['cozy', 'book', 'music', 'plant', 'mug', 'dish'],
-	playroom: ['toy', 'craft', 'music', 'shoe', 'sock', 'snack']
+	bedroom: ['clothes', 'shoes', 'books', 'bathroom', 'tech', 'plants'],
+	kitchen: ['food', 'drinks', 'plants', 'art', 'books', 'bathroom'],
+	desk: ['books', 'tech', 'art', 'drinks', 'plants', 'music'],
+	living: ['books', 'music', 'plants', 'drinks', 'tech', 'food'],
+	playroom: ['toys', 'art', 'sports', 'music', 'shoes', 'food']
 };
 
 export const THEMES: RoomTheme[] = ['bedroom', 'kitchen', 'desk', 'living', 'playroom'];
@@ -211,7 +290,7 @@ export type LevelShape = {
 export function levelShape(level: number): LevelShape {
 	const lv = Math.max(1, Math.floor(level));
 	const theme = THEMES[(lv - 1) % THEMES.length];
-	const categoryCount = Math.min(ALL_CATEGORIES.length, 9 + (lv - 1));
+	const categoryCount = Math.min(ALL_CATEGORIES.length, 8 + (lv - 1));
 	const basketsTotal = Math.min(36, 28 + (lv - 1) * 2);
 	const clusters = Math.min(20, 14 + (lv - 1));
 	return { theme, categoryCount, basketsTotal, perBasket: 5, clusters };
