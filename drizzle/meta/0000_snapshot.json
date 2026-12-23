@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7fe33db0-18a6-4b56-a7a0-de9e290e415a",
+  "id": "2498749a-cd82-48a5-a189-f587926deac6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "best": {
-      "name": "best",
+    "games_best": {
+      "name": "games_best",
       "columns": {
         "game": {
           "name": "game",
@@ -37,8 +37,8 @@
         }
       },
       "indexes": {
-        "best_game_idx": {
-          "name": "best_game_idx",
+        "games_best_game_idx": {
+          "name": "games_best_game_idx",
           "columns": [
             "game",
             "value"
@@ -47,10 +47,10 @@
         }
       },
       "foreignKeys": {
-        "best_profile_id_profile_id_fk": {
-          "name": "best_profile_id_profile_id_fk",
-          "tableFrom": "best",
-          "tableTo": "profile",
+        "games_best_profile_id_games_profile_id_fk": {
+          "name": "games_best_profile_id_games_profile_id_fk",
+          "tableFrom": "games_best",
+          "tableTo": "games_profile",
           "columnsFrom": [
             "profile_id"
           ],
@@ -62,19 +62,58 @@
         }
       },
       "compositePrimaryKeys": {
-        "best_game_profile_id_pk": {
+        "games_best_game_profile_id_pk": {
           "columns": [
             "game",
             "profile_id"
           ],
-          "name": "best_game_profile_id_pk"
+          "name": "games_best_game_profile_id_pk"
         }
       },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "profile": {
-      "name": "profile",
+    "games_play": {
+      "name": "games_play",
+      "columns": {
+        "game": {
+          "name": "game",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "day": {
+          "name": "day",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "games_play_game_day_pk": {
+          "columns": [
+            "game",
+            "day"
+          ],
+          "name": "games_play_game_day_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "games_profile": {
+      "name": "games_profile",
       "columns": {
         "id": {
           "name": "id",

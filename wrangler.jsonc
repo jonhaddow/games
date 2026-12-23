@@ -18,10 +18,11 @@
 	"preview_urls": false,
 	"d1_databases": [
 		{
-			// Created with --jurisdiction eu, so the data stays in the EU.
+			// Shared EU D1 database; tables are prefixed with games_.
 			"binding": "DB",
-			"database_name": "games",
-			"database_id": "f60a470f-a900-4a0d-9eaf-8886978b7ed7",
+			"database_name": "household",
+			"database_id": "6724b5a2-ca6d-4e95-b211-0b81319419d5",
+			"migrations_table": "d1_migrations_games",
 			"migrations_dir": "drizzle"
 		}
 	]
