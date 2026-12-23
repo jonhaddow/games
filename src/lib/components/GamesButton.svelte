@@ -68,7 +68,6 @@
 			system-ui,
 			sans-serif;
 		text-decoration: none;
-		/* Crops' top bar lets taps through to the world (pointer-events: none). */
 		pointer-events: auto;
 		-webkit-tap-highlight-color: transparent;
 	}

@@ -10,12 +10,11 @@ The family games app at https://games.app.haddow.me: a home screen of games, one
 - A board with `daily: true` resets each day (London time): scores are stored under `<key>:<date>` (`scoreKey`), picked by the server; client just posts to `/api/scores/<key>`.
 - Scores are trusted from the client (household games); only sanity limits apply.
 - `e2e/fixtures.sql` seeds Sam and Kim; e2e tests rely on them.
-- Every game's menu and end screens show `GamesButton` (`src/lib/components/`), never mid-play. With `ownApp` (Squid, Crops) it hides when installed as its own app.
+- Every game's menu and end screens show `GamesButton` (`src/lib/components/`), never mid-play. With `ownApp` (Squid) it hides when installed as its own app.
 - No secrets, no Tailwind.
-- Squid and Crops install as standalone home-screen apps: manifests/icons in `static/<game>/`, head tags in `+layout.svelte` (`APPS`). Each registers `src/service-worker/` via `keepOffline` (`src/lib/offline.ts`) with its own scope (network-first page, caches loaded assets).
+- Squid installs as a standalone home-screen app: manifests/icons in `static/squid/`, head tags in `+layout.svelte` (`APPS`). It registers `src/service-worker/` via `keepOffline` (`src/lib/offline.ts`) with its own scope (network-first page, caches loaded assets).
 - Viewport, manifest and home-screen tags live in `+layout.svelte`, not `app.html`.
 - Play counts (hidden from UI): `+layout.svelte` posts to `/api/plays/<game>` on `afterNavigate`, incrementing `(game, day)` in `games_play` (London date). Query: `wrangler d1 execute household --remote --command "SELECT game, SUM(count) AS plays, MAX(day) AS last_day FROM games_play GROUP BY game ORDER BY plays DESC"`.
-- Planned features: `docs/roadmap.md`.
 
 ## Per-game notes
 
@@ -26,9 +25,7 @@ Read only the doc for the game you're changing:
 | `/stack`  | Stack          | `stack-best`      | [docs/games/stack.md](docs/games/stack.md)   |
 | `/race`   | Race           | `race:best-lap`   | [docs/games/race.md](docs/games/race.md)     |
 | `/squid`  | Squid Spells   | `squid-spells-v1` | [docs/games/squid.md](docs/games/squid.md)   |
-| `/crops`  | Crops          | `crops-farm`      | [docs/games/crops.md](docs/games/crops.md)   |
 | `/pipes`  | Pipes          | `pipes-best`      | [docs/games/pipes.md](docs/games/pipes.md)   |
-| `/slide`  | Slide Sort     | `slide-best`      | [docs/games/slide.md](docs/games/slide.md)   |
 | `/robot`  | Robot Path     | `robot-v1`        | [docs/games/robot.md](docs/games/robot.md)   |
 | `/garden` | Garden Defence | `garden-best`     | [docs/games/garden.md](docs/games/garden.md) |
 | `/uncoil` | Uncoil         | `uncoil-v2-best`  | [docs/games/uncoil.md](docs/games/uncoil.md) |

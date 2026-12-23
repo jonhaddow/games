@@ -88,13 +88,6 @@ export const GAMES: Game[] = [
 		]
 	},
 	{
-		key: 'crops',
-		name: 'Crops',
-		path: '/crops',
-		blurb: 'Grow a little farm, and a village round it',
-		boards: []
-	},
-	{
 		key: 'pipes',
 		name: 'Pipes',
 		path: '/pipes',
@@ -106,22 +99,6 @@ export const GAMES: Game[] = [
 				order: 'high',
 				max: 10_000,
 				format: (n) => `${n} ${n === 1 ? 'level' : 'levels'}`
-			}
-		]
-	},
-	{
-		key: 'slide',
-		name: 'Slide Sort',
-		path: '/slide',
-		blurb: 'One colour puzzle a day',
-		boards: [
-			{
-				key: 'slide',
-				title: 'Fewest moves today',
-				order: 'low',
-				max: 9_999,
-				format: (n) => `${n} ${n === 1 ? 'move' : 'moves'}`,
-				daily: true
 			}
 		]
 	},

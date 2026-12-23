@@ -1,6 +1,6 @@
-// Offline play for the games that install as their own app (Squid Spells,
-// Crops). Each registers this file with its own scope (/squid, /crops), so
-// each gets its own copy, and the rest of the site always goes to the network.
+// Offline play for games that install as their own app (Squid Spells). Each
+// registers this file with its own scope (/squid), so each gets its own copy,
+// and the rest of the site always goes to the network.
 //
 // The files a game's page needs aren't known here, so this keeps a copy of
 // what the page actually used: each time it loads online, it sends the list

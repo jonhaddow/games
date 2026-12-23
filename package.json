@@ -61,10 +61,8 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/big-shoulders-stencil": "^5.3.1",
-		"@fontsource-variable/pixelify-sans": "^5.3.1",
 		"@fontsource/bungee": "^5.3.1",
 		"@fontsource/luckiest-guy": "^5.3.1",
-		"@fontsource/press-start-2p": "^5.3.1",
 		"@fontsource/russo-one": "^5.3.1",
 		"three": "^0.187.0"
 	}

@@ -39,14 +39,14 @@ test('scores need a name, and sane values', async ({ request }) => {
 	const anon = await request.post('/api/scores/stack', { data: { value: 99 } });
 	expect(((await anon.json()) as { player: null }).player).toBeNull();
 	expect((await request.post('/api/scores/stack', { data: { value: -1 } })).status()).toBe(400);
-	expect((await request.get('/api/scores/crops')).status()).toBe(404);
+	expect((await request.get('/api/scores/not-a-game')).status()).toBe(404);
 });
 
 test('opening a game records a play', async ({ page, request }) => {
 	const posted = page.waitForResponse(
-		(r) => r.url().endsWith('/api/plays/crops') && r.request().method() === 'POST'
+		(r) => r.url().endsWith('/api/plays/pipes') && r.request().method() === 'POST'
 	);
-	await open(page, '/crops');
+	await open(page, '/pipes');
 	expect((await posted).status()).toBe(204);
 	expect((await request.post('/api/plays/not-a-game')).status()).toBe(404);
 });
@@ -60,7 +60,7 @@ test('claim an existing player on another device', async ({ page }) => {
 
 test('every game leads back to the home screen the same way', async ({ page }) => {
 	await page.setViewportSize({ width: 844, height: 390 }); // Squid wants landscape.
-	for (const path of ['/stack', '/race', '/squid', '/crops']) {
+	for (const path of ['/stack', '/race', '/squid', '/pipes']) {
 		await open(page, path);
 		await page.getByRole('link', { name: 'Games', exact: true }).click();
 		// Race's software-rendered 3D (headless) can take a while to let go of the page.

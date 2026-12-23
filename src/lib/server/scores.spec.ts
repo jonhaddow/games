@@ -7,7 +7,7 @@ import type { DB } from './db/index.ts';
 
 const stack = boardByKey('stack')!;
 const race = boardByKey('race')!;
-const slide = boardByKey('slide')!;
+const daily = { ...stack, key: 'daily-test', order: 'low' as const, daily: true };
 
 let db: DB;
 let alex: string;
@@ -64,15 +64,14 @@ describe('standings', () => {
 });
 
 it('keeps a daily board for each day', async () => {
-	await submit(db, 'slide:2000-01-01', slide, alex, 5);
-	await submit(db, scoreKey(slide), slide, sam, 14);
-	await submit(db, scoreKey(slide), slide, alex, 20);
-	const s = await standings(db, slide, alex);
+	await submit(db, 'daily-test:2000-01-01', daily, alex, 5);
+	await submit(db, scoreKey(daily), daily, sam, 14);
+	await submit(db, scoreKey(daily), daily, alex, 20);
+	const s = await standings(db, daily, alex);
 	expect(s.rows.map((r) => [r.name, r.value])).toEqual([
 		['Sam', 14],
 		['Alex', 20]
 	]);
-	expect(await myBests(db, alex)).toEqual({ slide: 20 });
 });
 
 it('accepts only sane whole scores', () => {
