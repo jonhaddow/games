@@ -161,6 +161,21 @@ export const GAMES: Game[] = [
 				format: (n) => `${n} ${n === 1 ? 'room' : 'rooms'}`
 			}
 		]
+	},
+	{
+		key: 'fruit',
+		name: 'Fruit Drop',
+		path: '/fruit',
+		blurb: 'Drop and merge fruit without overflowing',
+		boards: [
+			{
+				key: 'fruit',
+				title: 'High score',
+				order: 'high',
+				max: 1_000_000,
+				format: (n) => `${n.toLocaleString('en-GB')} pts`
+			}
+		]
 	}
 ];
 

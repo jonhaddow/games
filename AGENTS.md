@@ -30,3 +30,4 @@ Read only the doc for the game you're changing:
 | `/garden` | Garden Defence | `garden-best`     | [docs/games/garden.md](docs/games/garden.md) |
 | `/uncoil` | Uncoil         | `uncoil-v2-best`  | [docs/games/uncoil.md](docs/games/uncoil.md) |
 | `/tidy`   | Tidy Room      | `tidy-best`       | [docs/games/tidy.md](docs/games/tidy.md)     |
+| `/fruit`  | Fruit Drop     | `fruit-best`      | [docs/games/fruit.md](docs/games/fruit.md)   |

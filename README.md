@@ -14,6 +14,7 @@ The games:
 - **Garden Defence:** tower defence with goofy zombies shuffling down a garden path towards the house. Before each wave, spend your coins on plants: pea pods, melons, frost mint, sprinklers and sunflowers beside the path, pumpkin walls and mud on it. Upgrade or sell them between waves, and see off as many waves as you can.
 - **Uncoil:** Rush Hour with snakes. Slide the colourful snakes along their own lines to clear a path for the golden snake to reach the burrow on the right edge. Levels grow from 5×5 to 6×6 with deeper pars; the board counts levels done.
 - **Tidy Room:** sort cluttered piles of items into matching baskets before the tray fills up, with hints and undos. The board counts rooms tidied.
+- **Fruit Drop:** drop bouncing fruit into a jar so matching ones merge into bigger fruit, all the way up to watermelon, without overflowing the rim. The board ranks high scores.
 
 ## Tech stack
 
