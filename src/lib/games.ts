@@ -10,8 +10,6 @@ export type Board = {
 	/** Sanity limits for a posted score (whole numbers). */
 	max: number;
 	format: (value: number) => string;
-	/** A new board each day (see scoreKey). */
-	daily?: boolean;
 };
 
 export type Game = {
@@ -30,14 +28,6 @@ export function lapTime(ms: number) {
 	const s = ((cs % 6000) / 100).toFixed(2).padStart(5, '0');
 	return `${m}:${s}`;
 }
-
-/** Today's date where the family is, as YYYY-MM-DD. */
-const london = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' });
-export const today = (now = new Date()) => london.format(now);
-
-/** Where a board's scores are kept: its key, or for a daily board, its key and today's date. */
-export const scoreKey = (board: Board, now = new Date()) =>
-	board.daily ? `${board.key}:${today(now)}` : board.key;
 
 const friends = (n: number) => `${n} ${n === 1 ? 'friend' : 'friends'}`;
 

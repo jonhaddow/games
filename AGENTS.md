@@ -7,7 +7,6 @@ The family games app at https://games.app.haddow.me: a home screen of games, one
 - `src/lib/games.ts` lists the games and their boards (each board's `key` is its scores' key and URL). Adding a game or board starts there. Tile icons are in `static/icons/`.
 - A profile is a random id in the `games-profile` cookie (HttpOnly, host-only). The profile page lists everyone to claim a name ("That's me") on another device; anyone can claim anyone (fine for a household).
 - Games post scores with `postScore` (`src/lib/scores.ts`) to `/api/scores/<game>`. `best` keeps one row per player per game. Post the device's best whenever it's shown so pre-profile scores still count.
-- A board with `daily: true` resets each day (London time): scores are stored under `<key>:<date>` (`scoreKey`), picked by the server; client just posts to `/api/scores/<key>`.
 - Scores are trusted from the client (household games); only sanity limits apply.
 - `e2e/fixtures.sql` seeds Sam and Kim; e2e tests rely on them.
 - Every game's menu and end screens show `GamesButton` (`src/lib/components/`), never mid-play. With `ownApp` (Squid) it hides when installed as its own app.

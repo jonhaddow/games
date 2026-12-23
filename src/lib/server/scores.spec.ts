@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from './test-db.ts';
-import { boardByKey, scoreKey } from '../games.ts';
+import { boardByKey } from '../games.ts';
 import { myBests, standings, submit, validScore } from './scores.ts';
 import { saveProfile } from './profiles.ts';
 import type { DB } from './db/index.ts';
 
 const stack = boardByKey('stack')!;
 const race = boardByKey('race')!;
-const daily = { ...stack, key: 'daily-test', order: 'low' as const, daily: true };
 
 let db: DB;
 let alex: string;
@@ -21,25 +20,25 @@ beforeEach(async () => {
 
 describe('submit', () => {
 	it('keeps the highest score where higher is better', async () => {
-		await submit(db, 'stack', stack, alex, 12);
-		await submit(db, 'stack', stack, alex, 7);
+		await submit(db, stack, alex, 12);
+		await submit(db, stack, alex, 7);
 		expect(await myBests(db, alex)).toEqual({ stack: 12 });
-		await submit(db, 'stack', stack, alex, 20);
+		await submit(db, stack, alex, 20);
 		expect(await myBests(db, alex)).toEqual({ stack: 20 });
 	});
 
 	it('keeps the lowest where lower is better', async () => {
-		await submit(db, 'race', race, alex, 75_000);
-		await submit(db, 'race', race, alex, 80_000);
-		await submit(db, 'race', race, alex, 70_000);
+		await submit(db, race, alex, 75_000);
+		await submit(db, race, alex, 80_000);
+		await submit(db, race, alex, 70_000);
 		expect(await myBests(db, alex)).toEqual({ race: 70_000 });
 	});
 });
 
 describe('standings', () => {
 	it('ranks the board each way and marks the player', async () => {
-		await submit(db, 'stack', stack, alex, 12);
-		await submit(db, 'stack', stack, sam, 30);
+		await submit(db, stack, alex, 12);
+		await submit(db, stack, sam, 30);
 		const s = await standings(db, stack, alex);
 		expect(s.rows.map((r) => [r.name, r.value, r.me])).toEqual([
 			['Sam', 30, false],
@@ -47,13 +46,13 @@ describe('standings', () => {
 		]);
 		expect(s.me).toEqual({ rank: 2, value: 12 });
 
-		await submit(db, 'race', race, alex, 70_000);
-		await submit(db, 'race', race, sam, 90_000);
+		await submit(db, race, alex, 70_000);
+		await submit(db, race, sam, 90_000);
 		expect((await standings(db, race, sam)).me).toEqual({ rank: 2, value: 90_000 });
 	});
 
 	it('shows renamed players under their new name', async () => {
-		await submit(db, 'stack', stack, alex, 12);
+		await submit(db, stack, alex, 12);
 		await saveProfile(db, alex, 'Lex', '#ffffff');
 		expect((await standings(db, stack, null)).rows[0]).toMatchObject({
 			name: 'Lex',
@@ -61,17 +60,6 @@ describe('standings', () => {
 			me: false
 		});
 	});
-});
-
-it('keeps a daily board for each day', async () => {
-	await submit(db, 'daily-test:2000-01-01', daily, alex, 5);
-	await submit(db, scoreKey(daily), daily, sam, 14);
-	await submit(db, scoreKey(daily), daily, alex, 20);
-	const s = await standings(db, daily, alex);
-	expect(s.rows.map((r) => [r.name, r.value])).toEqual([
-		['Sam', 14],
-		['Alex', 20]
-	]);
 });
 
 it('accepts only sane whole scores', () => {
