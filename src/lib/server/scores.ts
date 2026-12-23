@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gt, lt, sql } from 'drizzle-orm';
-import { BOARDS, scoreKey, type Board } from '../games.ts';
+import { BOARDS, type Board } from '../games.ts';
 import { best, profile } from './db/schema.ts';
 import type { DB } from './db/index.ts';
 
@@ -15,7 +15,6 @@ export function validScore(board: Board, value: unknown): value is number {
 /** Keeps the player's best for a game: higher or lower, as the board says. */
 export async function submit(
 	db: DB,
-	game: string,
 	board: Board,
 	profileId: string,
 	value: number,
@@ -27,7 +26,7 @@ export async function submit(
 			: sql`excluded.value < ${best.value}`;
 	await db
 		.insert(best)
-		.values({ game, profileId, value, at: now.toISOString() })
+		.values({ game: board.key, profileId, value, at: now.toISOString() })
 		.onConflictDoUpdate({
 			target: [best.game, best.profileId],
 			set: {
@@ -37,9 +36,9 @@ export async function submit(
 		});
 }
 
-/** The top of a board (today's, if it's daily), and where this player stands if they're on it. */
+/** The top of a board, and where this player stands if they're on it. */
 export async function standings(db: DB, board: Board, profileId: string | null) {
-	const game = scoreKey(board);
+	const game = board.key;
 	const high = board.order === 'high';
 	const rows = await db
 		.select({ name: profile.name, colour: profile.colour, value: best.value, id: best.profileId })
@@ -72,7 +71,7 @@ export async function standings(db: DB, board: Board, profileId: string | null) 
 	};
 }
 
-/** This player's best on every board (today's, for a daily one), by board key. */
+/** This player's best on every board, by board key. */
 export async function myBests(db: DB, profileId: string) {
 	const rows = await db
 		.select({ game: best.game, value: best.value })
@@ -81,7 +80,7 @@ export async function myBests(db: DB, profileId: string) {
 	const mine = new Map(rows.map((r) => [r.game, r.value]));
 	return Object.fromEntries(
 		BOARDS.flatMap((b) => {
-			const value = mine.get(scoreKey(b));
+			const value = mine.get(b.key);
 			return value === undefined ? [] : [[b.key, value]];
 		})
 	);
