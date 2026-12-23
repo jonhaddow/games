@@ -331,6 +331,7 @@
 	function handleUndo() {
 		if (!game) return;
 		if (useUndo(game)) {
+			inspectCat = null;
 			streak = 0;
 			playUndo();
 			if (phase === 'lost') phase = 'playing';
@@ -341,6 +342,7 @@
 		if (!game || phase !== 'playing') return;
 		const id = useHint(game);
 		if (id !== null) {
+			inspectCat = null;
 			playHint();
 			scrollToItem(id);
 		}
