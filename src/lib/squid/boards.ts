@@ -1,16 +1,20 @@
 // Squid's board, from the games' score API: most friends in one Challenge
-// game. Each time the start screen shows, it posts this device's best (kept
-// once the player's picked a name) and gets the board.
+// game. The start screen fetches the board and posts this device's best only
+// when the player has picked a name and beaten what the server already has.
 
 export type Row = { name: string; colour: string; value: number; me: boolean };
 
-/** Posts the squid's best and returns the board, or null offline. */
-export async function syncBoard(best: number): Promise<Row[] | null> {
+export type BoardReply = {
+	rows: Row[];
+	me: { rank: number; value: number } | null;
+};
+
+/** Fetches the board, posting a new best when given. Returns null offline. */
+export async function syncBoard(best: number | null): Promise<BoardReply | null> {
 	try {
-		// Nothing to post yet: just look.
 		const res = await fetch(
 			'/api/scores/squid',
-			best > 0
+			best && best > 0
 				? {
 						method: 'POST',
 						headers: { 'content-type': 'application/json' },
@@ -19,7 +23,7 @@ export async function syncBoard(best: number): Promise<Row[] | null> {
 				: {}
 		);
 		if (!res.ok) return null;
-		return ((await res.json()) as { rows: Row[] }).rows;
+		return (await res.json()) as BoardReply;
 	} catch {
 		return null;
 	}

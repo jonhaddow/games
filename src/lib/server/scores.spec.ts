@@ -1,6 +1,8 @@
+import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from './test-db.ts';
 import { boardByKey } from '../games.ts';
+import { best } from './db/schema.ts';
 import { myBests, standings, submit, validScore } from './scores.ts';
 import { saveProfile } from './profiles.ts';
 import type { DB } from './db/index.ts';
@@ -12,6 +14,14 @@ let db: DB;
 let alex: string;
 let sam: string;
 
+async function bestRow(game: string, profileId: string) {
+	const [row] = await db
+		.select({ value: best.value, at: best.at })
+		.from(best)
+		.where(and(eq(best.game, game), eq(best.profileId, profileId)));
+	return row;
+}
+
 beforeEach(async () => {
 	db = await testDb();
 	alex = (await saveProfile(db, null, 'Alex', '#3a86ff'))!;
@@ -20,17 +30,33 @@ beforeEach(async () => {
 
 describe('submit', () => {
 	it('keeps the highest score where higher is better', async () => {
-		await submit(db, stack, alex, 12);
-		await submit(db, stack, alex, 7);
-		expect(await myBests(db, alex)).toEqual({ stack: 12 });
-		await submit(db, stack, alex, 20);
-		expect(await myBests(db, alex)).toEqual({ stack: 20 });
+		const t1 = new Date('2026-01-01T10:00:00Z');
+		const t2 = new Date('2026-01-01T11:00:00Z');
+		const t3 = new Date('2026-01-01T12:00:00Z');
+		const t4 = new Date('2026-01-01T13:00:00Z');
+
+		await submit(db, stack, alex, 12, t1);
+		await submit(db, stack, alex, 7, t2);
+		await submit(db, stack, alex, 12, t3);
+		expect(await bestRow('stack', alex)).toEqual({ value: 12, at: t1.toISOString() });
+
+		await submit(db, stack, alex, 20, t4);
+		expect(await bestRow('stack', alex)).toEqual({ value: 20, at: t4.toISOString() });
 	});
 
 	it('keeps the lowest where lower is better', async () => {
-		await submit(db, race, alex, 75_000);
-		await submit(db, race, alex, 80_000);
-		await submit(db, race, alex, 70_000);
+		const t1 = new Date('2026-01-01T10:00:00Z');
+		const t2 = new Date('2026-01-01T11:00:00Z');
+		const t3 = new Date('2026-01-01T12:00:00Z');
+		const t4 = new Date('2026-01-01T13:00:00Z');
+
+		await submit(db, race, alex, 75_000, t1);
+		await submit(db, race, alex, 80_000, t2);
+		await submit(db, race, alex, 75_000, t3);
+		expect(await bestRow('race', alex)).toEqual({ value: 75_000, at: t1.toISOString() });
+
+		await submit(db, race, alex, 70_000, t4);
+		expect(await bestRow('race', alex)).toEqual({ value: 70_000, at: t4.toISOString() });
 		expect(await myBests(db, alex)).toEqual({ race: 70_000 });
 	});
 });

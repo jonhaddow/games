@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 // starts a dev server on its own fresh database (e2e/reset-db.sh) and runs the
 // specs one at a time, because they share that database.
 // Each app has its own port, so sessions can run several suites at once.
-const PORT = 5192;
+// E2E_PORT: another port, when a parallel checkout already has 5192.
+const PORT = Number(process.env.E2E_PORT ?? 5192);
 
 export default defineConfig({
 	testDir: 'e2e',
