@@ -102,10 +102,8 @@ test('hard mode keeps going and speeds up every 10 friends', async ({ page }) =>
 	expect(saved.best).toBeGreaterThanOrEqual(10);
 });
 
-test('the start screen posts the best and shows the leaderboard', async ({ page }) => {
-	await page
-		.context()
-		.addCookies([{ name: 'games-profile', value: 'p-kim', url: 'http://localhost:5192' }]);
+test('the start screen posts the best and shows the leaderboard', async ({ page, baseURL }) => {
+	await page.context().addCookies([{ name: 'games-profile', value: 'p-kim', url: baseURL! }]);
 	await page.addInitScript(() =>
 		localStorage.setItem('squid-spells-v1', JSON.stringify([{ best: 14 }]))
 	);

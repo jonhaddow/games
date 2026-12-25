@@ -26,7 +26,9 @@
 	import { syncBoard, type Row } from './boards.ts';
 
 	/** This device's player in the games, once they've picked a name: their row on the boards. */
-	let { name }: { name: string | null } = $props();
+	let { name, best: serverBest = null }: { name: string | null; best?: number | null } = $props();
+	/** Highest score known to be on the server for this player. */
+	let syncedBest = $state<number | null>(null);
 
 	/** The device's one squid. Fresh until the save loads, and not shown till then. */
 	let player = $state(newPlayer());
@@ -86,15 +88,24 @@
 		if (updated.current && home) location.reload();
 	});
 
-	// Each time the start screen shows: post the squid's best and fetch the board.
+	// Each time the start screen shows: fetch the board, posting the squid's best
+	// only when signed in and it beats what the server already has.
 	$effect(() => {
 		// After the save loads, so it posts this squid's best, not a fresh one's.
 		if (!home || !loaded) return;
 		// Re-run when the player's name arrives: their best goes on the board then.
-		void name;
+		const signedIn = !!name;
+		const localBest = untrack(() => player.best);
+		const knownBest = Math.max(
+			serverBest ?? 0,
+			untrack(() => syncedBest ?? 0)
+		);
+		const toPost = signedIn && localBest > knownBest ? localBest : null;
 		let live = true;
-		void syncBoard(untrack(() => player.best)).then((rows) => {
-			if (live && rows) board = rows;
+		void syncBoard(toPost).then((reply) => {
+			if (!live || !reply) return;
+			board = reply.rows;
+			if (reply.me) syncedBest = reply.me.value;
 		});
 		return () => (live = false);
 	});

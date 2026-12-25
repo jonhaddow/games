@@ -303,7 +303,7 @@
 				if (level > cleared) {
 					cleared = level;
 					localStorage.setItem(SAVE, String(cleared));
-					void postScore('tidy', cleared);
+					if (signedIn && cleared > (serverBest ?? 0)) void postScore('tidy', cleared);
 				}
 			} else if (res.lost) {
 				playLose();

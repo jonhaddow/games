@@ -7,4 +7,4 @@
 
 <svelte:head><title>Squid Spells</title></svelte:head>
 
-<Squid name={data.player?.name ?? null} />
+<Squid name={data.player?.name ?? null} best={data.best} />

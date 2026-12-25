@@ -30,9 +30,10 @@ export async function submit(
 		.onConflictDoUpdate({
 			target: [best.game, best.profileId],
 			set: {
-				value: sql`iif(${better}, excluded.value, ${best.value})`,
-				at: sql`iif(${better}, excluded.at, ${best.at})`
-			}
+				value: sql`excluded.value`,
+				at: sql`excluded.at`
+			},
+			setWhere: better
 		});
 }
 

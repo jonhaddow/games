@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { Game, Hud } from '#lib/race/game.ts';
 	import '@fontsource/russo-one/latin.css';
@@ -17,16 +18,23 @@
 	let wakeLock: WakeLockSentinel | undefined;
 
 	/** Where this player stands on the Race board, once they've picked a name. */
-	let rank = $state<number>();
+	let posted = $state<{ rank: number; value: number } | null>(null);
+	const rank = $derived(posted?.rank ?? data.me?.rank);
 
 	/** Sends a best lap (seconds) to the board, in milliseconds. It keeps the faster. */
 	async function sendBest(seconds: number) {
 		if (!data.player || !(seconds > 0)) return;
-		rank = (await postScore('race', Math.round(seconds * 1000)))?.rank;
+		const ms = Math.round(seconds * 1000);
+		const serverBest = untrack(() => posted?.value ?? data.me?.value);
+		if (serverBest !== undefined && ms >= serverBest) return;
+		const next = await postScore('race', ms);
+		if (next) posted = next;
 	}
 
 	// The best lap on this device, from before a name was picked or from offline.
 	$effect(() => {
+		if (!data.player) return;
+		void data.me;
 		void sendBest(Number(localStorage.getItem(RECORD_KEY)));
 	});
 
