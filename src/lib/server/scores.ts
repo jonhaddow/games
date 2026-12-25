@@ -51,18 +51,26 @@ export async function standings(db: DB, board: Board, profileId: string | null) 
 
 	let me: { rank: number; value: number } | null = null;
 	if (profileId) {
-		const [mine] = await db
-			.select({ value: best.value, at: best.at })
-			.from(best)
-			.where(and(eq(best.game, game), eq(best.profileId, profileId)));
-		if (mine) {
-			const [{ ahead }] = await db
-				.select({ ahead: sql<number>`count(*)` })
+		const inTop = rows.find((r) => r.id === profileId);
+		if (inTop) {
+			const ahead = rows.filter((r) =>
+				high ? r.value > inTop.value : r.value < inTop.value
+			).length;
+			me = { rank: ahead + 1, value: inTop.value };
+		} else if (rows.length === TOP) {
+			const [mine] = await db
+				.select({ value: best.value })
 				.from(best)
-				.where(
-					and(eq(best.game, game), high ? gt(best.value, mine.value) : lt(best.value, mine.value))
-				);
-			me = { rank: ahead + 1, value: mine.value };
+				.where(and(eq(best.game, game), eq(best.profileId, profileId)));
+			if (mine) {
+				const [{ ahead }] = await db
+					.select({ ahead: sql<number>`count(*)` })
+					.from(best)
+					.where(
+						and(eq(best.game, game), high ? gt(best.value, mine.value) : lt(best.value, mine.value))
+					);
+				me = { rank: ahead + 1, value: mine.value };
+			}
 		}
 	}
 

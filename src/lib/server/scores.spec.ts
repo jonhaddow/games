@@ -1,9 +1,9 @@
 import { and, eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testDb } from './test-db.ts';
 import { boardByKey } from '../games.ts';
 import { best } from './db/schema.ts';
-import { myBests, standings, submit, validScore } from './scores.ts';
+import { TOP, myBests, standings, submit, validScore } from './scores.ts';
 import { saveProfile } from './profiles.ts';
 import type { DB } from './db/index.ts';
 
@@ -85,6 +85,40 @@ describe('standings', () => {
 			colour: '#ffffff',
 			me: false
 		});
+	});
+
+	it('skips extra queries for top players and matches tie ranks', async () => {
+		const pat = (await saveProfile(db, null, 'Pat', '#2ec4b6'))!;
+		await submit(db, stack, sam, 30);
+		await submit(db, stack, alex, 20, new Date('2026-01-01T10:00:00Z'));
+		await submit(db, stack, pat, 20, new Date('2026-01-01T11:00:00Z'));
+
+		const select = vi.spyOn(db, 'select');
+		const s = await standings(db, stack, pat);
+		expect(s.me).toEqual({ rank: 2, value: 20 });
+		expect(select).toHaveBeenCalledTimes(1);
+
+		// Same tie handling on a lower-is-better board.
+		await submit(db, race, sam, 60_000);
+		await submit(db, race, alex, 70_000, new Date('2026-01-01T10:00:00Z'));
+		await submit(db, race, pat, 70_000, new Date('2026-01-01T11:00:00Z'));
+		select.mockClear();
+		expect((await standings(db, race, pat)).me).toEqual({ rank: 2, value: 70_000 });
+		expect(select).toHaveBeenCalledTimes(1);
+	});
+
+	it('falls back to querying rank for players outside the top 20', async () => {
+		for (let i = 0; i < TOP; i++) {
+			const id = (await saveProfile(db, null, `P${i}`, '#000000'))!;
+			await submit(db, stack, id, 100 + i);
+		}
+		await submit(db, stack, alex, 50);
+
+		const select = vi.spyOn(db, 'select');
+		const s = await standings(db, stack, alex);
+		expect(s.rows).toHaveLength(TOP);
+		expect(s.me).toEqual({ rank: TOP + 1, value: 50 });
+		expect(select).toHaveBeenCalledTimes(3);
 	});
 });
 
